@@ -11,7 +11,7 @@ routes fall back to the preview under the Netlify rewrite.
 
 ## Existing development fixtures
 
-The [baseline specification](https://github.com/brouiht-ui/ringside/blob/e492c4a/SPEC.md) describes the
+The baseline specification (commit e492c4a of the private development repository) describes the
 previous paid competition model. It is an engineering reference. The following code remains available
 for regression testing and reuse.
 

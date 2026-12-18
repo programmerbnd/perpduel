@@ -1,7 +1,7 @@
 # PerpDuel game design
 
 Updated 18 December 2026. Only the solo practice round is available in this checkout's release build.
-The multiplayer rules below are design targets. The [December baseline](https://github.com/brouiht-ui/ringside/blob/e492c4a/GAME.md)
+The multiplayer rules below are design targets. The December baseline (commit e492c4a of the private development repository)
 preserves historical engine behavior. See [the audit](PROJECT_STATUS.md) for unresolved fairness and scoring issues.
 
 ## 1. Practice, casual and ranked
@@ -102,6 +102,6 @@ The historical implementation excludes finales. Do not enable it. See [the audit
 
 ## 10. Historical API and bot reference
 
-The [original API and commands](https://github.com/brouiht-ui/ringside/blob/e492c4a/GAME.md#10-http-api-additions-all-amounts-are-decimal-strings-of-usdc-base-units-as-elsewhere)
+The original API and commands (commit e492c4a of the private development repository)
 describe the earlier local fixture system. The practice build calls no API. Do not present
 historical commands or balance fields as available features.
