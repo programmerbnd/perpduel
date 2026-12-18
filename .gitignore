@@ -1,0 +1,17 @@
+node_modules/
+out/
+cache/
+broadcast/
+dist/
+.env
+.env.*
+!.env.example
+!.env.*.example
+!web/.env.mock
+.netlify/
+.railway/
+*.pem
+*.key
+*.sqlite
+*.sqlite-*
+deployments/31337.json
