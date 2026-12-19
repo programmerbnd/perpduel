@@ -1,0 +1,132 @@
+#panel.wide,
+#panel.travel {
+  width: min(670px, calc(100vw - 24px));
+  box-shadow: 0 0 48px 12px #0009;
+}
+#panel.travel #contents {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#panel.travel #contents > p {
+  grid-column: 1/-1;
+}
+.travel .floorName {
+  font-size: 18px;
+  flex-wrap: wrap;
+}
+.travel .scenery {
+  height: clamp(76px, 12vh, 118px);
+  min-height: 0;
+}
+.scenery.avenue {
+  background-image: url(avenue.png);
+}
+.scenery.casino {
+  background-image: url(casino.png);
+}
+.scenery.den {
+  background-image: url(den.png);
+}
+.scenery.shop {
+  background-image: url(shop.png);
+}
+.scenery.hall {
+  background-image: url(hall.png);
+}
+.midway {
+  border: 4px double #878784;
+  background: repeating-linear-gradient(120deg, #171717 0 3px, #191919 3px 6px);
+  padding: clamp(10px, 3vw, 32px);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+.mast {
+  font: 16px Pixel;
+  letter-spacing: 1px;
+  border-bottom: 1px solid #777;
+  width: 100%;
+  padding: 6px 0 16px;
+}
+.midway .ball {
+  background:
+    radial-gradient(circle, #111 47%, transparent 48%), repeating-conic-gradient(#eee 0 5deg, #333 5deg 10deg);
+  border-radius: 100%;
+  height: 168px;
+  width: 168px;
+  border: 6px double #ddd;
+  font: 58px/156px Rye;
+}
+.midway .spin {
+  animation: wheel 0.48s linear infinite;
+}
+@keyframes wheel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.reels,
+.choices,
+.scoreline {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+.reels b {
+  width: 26%;
+  background: linear-gradient(#888, #fff 39%, #eee 65%, #999);
+  border-radius: 5px;
+  color: #171717;
+  font: clamp(38px, 8vw, 88px)/1.4 Rye;
+}
+.rolling b {
+  animation: rattle 0.12s alternate infinite;
+  filter: blur(7px);
+}
+.rolling b:nth-child(2) {
+  animation-delay: -0.11s;
+}
+@keyframes rattle {
+  from {
+    transform: translateY(-10px);
+  }
+  to {
+    transform: translateY(10px);
+  }
+}
+.scoreline {
+  justify-content: space-between;
+  border-top: 1px solid #565656;
+  padding: 8px 0;
+}
+#panel .midway .reaction {
+  font: clamp(25px, 5vw, 48px) Rye;
+  width: 100%;
+  height: 180px;
+  touch-action: manipulation;
+}
+#panel .midway .reaction.fire {
+  background: #fafafa;
+  color: #111;
+}
+.midway .choices button {
+  flex: 1;
+}
+@media (max-width: 590px) {
+  #panel.travel #contents {
+    grid-template-columns: 1fr;
+  }
+  #panel.travel,
+  #panel.wide {
+    padding: 12px;
+  }
+  .midway .choices {
+    flex-wrap: wrap;
+  }
+  #tools {
+    flex-wrap: wrap;
+    max-width: 88vw;
+  }
+}

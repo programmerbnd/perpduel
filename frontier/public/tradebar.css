@@ -1,0 +1,529 @@
+.trading :is(#tools, #where, #radar, #cross, #tracker, #prompt, #guide, #touch, #stats, #arrive) {
+  display: none !important;
+}
+#tradeHud {
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 80%, #06060687);
+  font: 14px IBM;
+  font-variant-numeric: tabular-nums;
+}
+#tradeHud :is(.broker-nav, .broker-dock, .broker-keys, .broker-line) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#tradeHud button {
+  font: 14px IBM;
+  min-height: 40px;
+  padding: 7px 13px;
+  background: #101011ed;
+  color: #f8f6ef;
+  border: 1px solid #949494;
+  touch-action: manipulation;
+}
+#tradeHud .broker-nav {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  gap: 4px;
+}
+#tradeHud .broker-nav button {
+  font-size: 12px;
+  padding: 6px 10px;
+  min-height: 36px;
+}
+#tradeHud .broker-dock {
+  position: absolute;
+  bottom: max(13px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #090909f2;
+  border: 1px solid #8c8b89;
+  box-shadow: 0 5px 22px #000b;
+  padding: 6px;
+  width: max-content;
+  max-width: 99vw;
+}
+#tradeHud .broker-line {
+  gap: 13px;
+  white-space: nowrap;
+  padding: 0 10px;
+}
+#tradeHud .broker-line strong,
+#tradeHud .broker-sheet h3 {
+  font: 18px Rye;
+}
+#tradeHud .broker-line b {
+  font: 16px Pixel;
+  border-left: 1px solid #686868;
+  padding-left: 11px;
+  min-width: 53px;
+  text-align: center;
+}
+#tradeHud .broker-line span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 21ch;
+}
+#tradeHud .broker-keys button {
+  min-width: 95px;
+}
+#tradeHud kbd {
+  font: 12px IBM;
+  margin-left: 8px;
+  opacity: 0.78;
+}
+#tradeHud button:is([aria-pressed='true'], [aria-expanded='true'], #tradeReady, :focus-visible),
+#tradeHud button:enabled:hover {
+  color: #111;
+  background: #f6f4ed;
+  border-color: #fff;
+}
+#tradeHud button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px #aaa;
+}
+#tradeHud .broker-sheet {
+  position: absolute;
+  right: 14px;
+  top: 57px;
+  width: min(325px, 94vw);
+  max-height: calc(100% - 170px);
+  pointer-events: auto;
+  touch-action: pan-y;
+  overflow: auto;
+  padding: 16px 18px;
+  background: #0c0c0df7;
+  border: 1px solid #999;
+  line-height: 1.55;
+  box-shadow: 0 12px 35px #0007;
+}
+#tradeHud .broker-sheet :is(p, h3) {
+  margin: 0 0 12px;
+}
+#tradeHud .broker-sheet button {
+  margin-right: 6px;
+}
+#tradeHud .broker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid #525252;
+}
+#tradeHud .broker-row span {
+  overflow-wrap: anywhere;
+}
+#tradeHud .broker-row small {
+  display: block;
+  color: #bbb;
+}
+.trading #chat {
+  bottom: 88px;
+}
+.trading #feed {
+  bottom: 135px;
+}
+@media (max-width: 960px) {
+  .trading #status button:not(#mic) {
+    display: none;
+  }
+  .trading #status {
+    top: 7px;
+    left: 5px;
+  }
+  #tradeHud .broker-nav {
+    top: 7px;
+    right: 5px;
+    gap: 3px;
+  }
+  #tradeHud .broker-nav button {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  #tradeHud .broker-line {
+    gap: 9px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  #tradeHud .broker-line strong {
+    font-size: 15px;
+  }
+  #tradeHud .broker-keys button {
+    min-width: 76px;
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  #tradeHud .broker-dock {
+    bottom: max(5px, env(safe-area-inset-bottom));
+    padding: 4px;
+  }
+  .trading #say {
+    bottom: 65px;
+    left: 6px;
+  }
+}
+@media (max-width: 650px) {
+  #tradeHud .broker-dock {
+    flex-direction: column;
+    gap: 4px;
+  }
+  #tradeHud .broker-line {
+    gap: 7px;
+    font-size: 11px;
+  }
+  #tradeHud .broker-line strong {
+    font-size: 14px;
+  }
+  #tradeHud .broker-line b {
+    min-width: 32px;
+    padding-left: 6px;
+    font-size: 12px;
+  }
+  #tradeHud .broker-line span {
+    max-width: 17ch;
+  }
+  #tradeHud .broker-keys {
+    width: 100%;
+  }
+  #tradeHud .broker-keys button {
+    flex: 1;
+  }
+  .trading #say {
+    bottom: 85px;
+  }
+}
+@media (max-width: 430px) {
+  #tradeHud .broker-nav button {
+    font-size: 10px;
+    padding: 4px;
+  }
+  #tradeHud .broker-nav kbd {
+    display: none;
+  }
+  .trading #mic {
+    max-width: 60px;
+    font-size: 10px;
+    padding: 3px;
+  }
+}
+#tradeHud .broker-sheet > div > b {
+  display: block;
+  margin-top: 8px;
+}
+@media (min-width: 900px) and (min-height: 520px) and (pointer: fine) {
+  .trading.directOrders #tradeHud .liveKeys:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  .trading.directOrders #tradeHud .broker-dock:has(.liveKeys:not([hidden])) {
+    min-height: 42px;
+    padding: 7px 11px;
+  }
+}
+#tradeHud .broker-market {
+  position: absolute;
+  left: 16px;
+  top: 59px;
+  display: flex;
+  gap: 4px;
+  align-items: stretch;
+}
+#tradeHud .broker-market button {
+  padding: 6px 12px;
+  font: bold 15px IBM;
+  min-height: 43px;
+  background: #101010ee;
+}
+#tradeHud .broker-market button:hover,
+#tradeHud .broker-market button[aria-expanded='true'] {
+  background: #eee;
+  color: #101010;
+}
+#tradeHud .paper-balance {
+  display: grid;
+  align-content: center;
+  background: #101010ed;
+  border: 1px solid #767676;
+  padding: 3px 12px;
+  min-width: 112px;
+  line-height: 1.2;
+}
+#tradeHud .paper-balance strong {
+  font: 600 14px IBM;
+}
+#tradeHud .paper-balance small {
+  font: 10px IBM;
+  letter-spacing: 0.5px;
+  color: #ddd;
+}
+#tradeHud .paper-balance.frozen {
+  background: #fff;
+  color: #111;
+}
+#tradeHud .paper-balance.frozen small {
+  color: #222;
+}
+#tradeHud .market-sheet {
+  top: 109px;
+  left: 16px;
+  right: auto;
+  width: min(394px, calc(100vw - 32px));
+  padding: 12px;
+  max-height: calc(100% - 200px);
+  z-index: 2;
+}
+#tradeHud .market-sheet :is(button, input) {
+  margin: 0;
+  min-height: 34px;
+  padding: 5px 9px;
+  font: 13px IBM;
+}
+#tradeHud .market-sheet .quote-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+#tradeHud .market-sheet .quote-heading h3 {
+  margin: 0;
+  font: 22px Rye;
+}
+#tradeHud .market-sheet .quote-heading button {
+  font-size: 20px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+#tradeHud .market-sheet p {
+  font: 13px/1.4 IBM;
+  color: #ddd;
+  margin: 7px 0 12px;
+}
+#tradeHud .market-sheet input {
+  width: 100%;
+  background: #050505;
+  color: #fff;
+  user-select: text;
+}
+#tradeHud .market-sheet [data-coin]:not(#practiceMarket),
+#tradeHud .market-sheet .quote-head {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr 1fr;
+  width: 100%;
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid #444;
+  min-height: 38px;
+  gap: 2px;
+  padding: 5px 6px;
+  text-align: right;
+}
+#tradeHud .market-sheet [data-coin] :first-child,
+#tradeHud .quote-head :first-child {
+  text-align: left;
+}
+#tradeHud .market-sheet .quote-head {
+  font: 11px IBM;
+  color: #bbb;
+  text-transform: uppercase;
+  min-height: 32px;
+}
+#tradeHud .market-sheet [data-coin] :is(span, strong) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#tradeHud .market-sheet [data-coin]:disabled {
+  opacity: 0.72;
+}
+#tradeHud #practiceMarket {
+  width: 100%;
+  margin-top: 10px;
+}
+#tradeHud .sizing-steps {
+  display: flex;
+  gap: 5px;
+}
+#tradeHud .sizing-steps button {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 1px;
+}
+#tradeHud .sizing-steps button[aria-pressed='true']:disabled {
+  opacity: 1;
+}
+#tradeHud .sizing-stats {
+  margin-top: 12px;
+}
+#tradeHud .sizing-stats > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid #555;
+}
+@media (max-width: 1040px) {
+  .trading #status button:not(#mic) {
+    display: none;
+  }
+  #tradeHud .broker-market {
+    top: 55px;
+    left: 6px;
+  }
+  #tradeHud .broker-market button {
+    font: 13px IBM;
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+  #tradeHud .paper-balance {
+    padding: 3px 7px;
+    min-width: 90px;
+  }
+  #tradeHud .paper-balance small {
+    font-size: 9px;
+  }
+  #tradeHud .paper-balance strong {
+    font-size: 12px;
+  }
+  #tradeHud .market-sheet {
+    top: 96px;
+    left: 6px;
+    max-height: calc(100% - 168px);
+    width: min(380px, calc(100vw - 12px));
+  }
+}
+@media (max-width: 650px) {
+  #tradeHud .market-sheet {
+    max-height: calc(100% - 196px);
+  }
+  #tradeHud .market-sheet [data-coin] {
+    font-size: 11px;
+  }
+  #tradeHud .broker-nav button {
+    padding: 4px 5px;
+    font-size: 10px;
+  }
+  #tradeHud .broker-nav kbd {
+    display: none;
+  }
+  #tradeHud .broker-line strong {
+    font: 13px IBM;
+  }
+}
+@media (max-width: 400px) {
+  #tradeHud .broker-nav {
+    gap: 2px;
+  }
+  #tradeHud .broker-nav button {
+    padding: 4px 3px;
+    font-size: 10px;
+  }
+  #tradeHud #tradeCenter {
+    display: none;
+  }
+  #tradeHud .market-sheet {
+    padding: 9px;
+  }
+}
+@media (max-height: 480px) {
+  #tradeHud .market-sheet {
+    left: unset;
+    right: 5px;
+    top: 50px;
+    max-height: calc(100% - 56px);
+  }
+  #tradeHud .broker-market button {
+    padding: 3px 6px;
+  }
+  #tradeHud .broker-market {
+    left: 5px;
+    top: 48px;
+  }
+}
+
+/* Oil-lamp brass, indigo enamel and directional market colors. */
+#tradeHud {
+  --mint: #7af4cb;
+  --coral: #ff967e;
+  --brass: #efbd73;
+  color: #fff2db;
+  background: linear-gradient(transparent 78%, #050815ac);
+}
+#tradeHud :is(.broker-dock, .broker-sheet, .paper-balance),
+#tradeHud .broker-market button,
+#tradeHud button {
+  border-color: #987751;
+  color: #ffe6bc;
+  background: linear-gradient(#19233af7, #0a1120fa);
+}
+#tradeHud .broker-sheet {
+  background: #0d1526fa;
+  border-top: 2px solid var(--brass);
+}
+#tradeHud :is(.broker-line strong, .quote-heading h3, .paper-balance strong, .broker-line b) {
+  color: var(--brass);
+}
+#tradeHud .broker-line b {
+  border-color: #957550;
+}
+#tradeHud .paper-balance small {
+  color: #d3cfbf;
+}
+#tradeHud[data-stream='live'] .paper-balance small {
+  color: var(--mint);
+}
+#tradeHud .paper-balance.frozen {
+  background: #592739;
+  border-color: var(--coral);
+  color: white;
+}
+#tradeHud .paper-balance.frozen :is(strong, small) {
+  color: #ffdcc1;
+}
+#tradeHud .market-sheet :is(.quote-head, [data-coin]:not(#practiceMarket)),
+#tradeHud .broker-row,
+#tradeHud .sizing-stats > div {
+  border-color: #35415b;
+}
+#tradeHud .market-sheet :is(input, .quote-head) {
+  background: #09101c;
+  color: #e4e7ed;
+}
+#tradeHud .market-sheet :is(p, small),
+#tradeHud .broker-row small {
+  color: #c1cbdc;
+}
+#tradeHud :is([data-trade='1'], [data-move='1']:not([aria-pressed='true']):not(:hover) span:nth-child(3)),
+#tradeHud[data-direction='1'] .broker-line span {
+  color: var(--mint);
+}
+#tradeHud :is([data-trade='-1'], [data-move='-1']:not([aria-pressed='true']):not(:hover) span:nth-child(3)),
+#tradeHud[data-direction='-1'] .broker-line span {
+  color: var(--coral);
+}
+#tradeHud button:is([aria-pressed='true'], [aria-expanded='true'], #tradeReady, :focus-visible),
+#tradeHud button:enabled:hover,
+#tradeHud .broker-market button:is(:hover, [aria-expanded='true']) {
+  background: linear-gradient(#ffe3a4, #e5a85e);
+  color: #171321;
+  border-color: #ffd78e;
+  box-shadow: inset 0 -2px #97663c;
+}
+#tradeHud button[data-trade='1']:is([aria-pressed='true'], :hover) {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #12262b;
+  box-shadow: inset 0 -3px #319a85;
+}
+#tradeHud button[data-trade='-1']:is([aria-pressed='true'], :hover) {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #300b19;
+  box-shadow: inset 0 -3px #bd584f;
+}

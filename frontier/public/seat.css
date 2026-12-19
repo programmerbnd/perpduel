@@ -1,0 +1,137 @@
+.atFelt :is(#tools, #where, #radar, #cross, #tracker, #prompt, #guide, #touch, #stats, #arrive) {
+  display: none !important;
+}
+#feltHud {
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 10px max(15px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent 73%, #0009);
+}
+#feltHud .feltNav,
+#feltHud .purse,
+#feltHud .wagers {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#feltHud .feltNav {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+}
+#feltHud .feltNav strong {
+  font: 21px Rye;
+  text-shadow: 0 2px 6px #000;
+  margin-right: 8px;
+}
+#feltHud button {
+  font: 14px IBM;
+  background: #111e;
+  border: 1px solid #999;
+  color: #fff;
+  padding: 9px 15px;
+  min-height: 39px;
+}
+#feltHud .feltNav button {
+  font-size: 12px;
+  padding: 7px 10px;
+  min-height: 35px;
+}
+#feltHud button.on,
+#feltHud button:hover {
+  background: #f5f3eb;
+  color: #111;
+}
+#feltHud .coin {
+  width: 45px;
+  height: 45px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px dashed #999;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px #eee;
+}
+#feltHud .coin.on {
+  transform: translateY(-4px);
+}
+#feltHud .wagers {
+  padding: 9px 15px;
+  background: #101010ea;
+  border: 1px solid #777;
+  box-shadow: 0 5px 24px #0008;
+  min-height: 53px;
+  font: 16px IBM;
+}
+#feltHud .purse {
+  font: 12px IBM;
+  background: #0e0e0eef;
+  border: 1px solid #777;
+  border-bottom: 0;
+  padding: 7px 16px;
+  gap: 18px;
+}
+#feltHud .purse strong {
+  font: 19px Rye;
+}
+#feltHud .purse b {
+  font: 16px Pixel;
+}
+#feltHud .feltHelp {
+  position: absolute;
+  right: 16px;
+  top: 65px;
+  background: #101010ee;
+  border: 1px solid #777;
+  padding: 15px;
+  width: min(340px, 90vw);
+  font: 14px/1.6 IBM;
+}
+@media (max-width: 900px) {
+  .atFelt #status button:not(#mic),
+  #feltHud .feltNav strong {
+    display: none;
+  }
+  #feltHud .feltNav {
+    top: 8px;
+    right: 6px;
+    gap: 3px;
+  }
+  #feltHud .feltNav button {
+    padding: 5px;
+    font-size: 11px;
+  }
+  #feltHud button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  #feltHud .wagers {
+    padding: 4px;
+    min-height: 32px;
+    gap: 5px;
+  }
+  #feltHud .purse {
+    font-size: 10px;
+    padding: 4px 8px;
+    gap: 8px;
+  }
+  #feltHud .purse strong {
+    font-size: 14px;
+  }
+  #feltHud .coin {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  #feltHud {
+    padding: 0 3px 5px;
+  }
+  .atFelt #say {
+    bottom: 114px;
+  }
+}

@@ -1,0 +1,673 @@
+/* Mercy Switch • hand-painted signs, copper trim and blue-hour glass */
+:root {
+  --moon: #f9edcd;
+  --gilt: #f0bf75;
+  --patina: #80e4d0;
+  --edge: #866647;
+  --hi: #ffdd97;
+  --glass: linear-gradient(150deg, #172536eb, #0a1221e8);
+  --notch: polygon(
+    9px 0,
+    calc(100% - 9px) 0,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0 calc(100% - 9px),
+    0 9px
+  );
+}
+body {
+  color: var(--moon);
+}
+#shade {
+  background: radial-gradient(ellipse, transparent 55%, #05091e77);
+  box-shadow: inset 0 0 90px #04071b57;
+}
+#home {
+  background:
+    linear-gradient(90deg, #030a18f5, #081125ca 28%, #0812278a 43%, transparent 67%),
+    linear-gradient(0deg, #040915ee, transparent 35%, transparent 82%, #030918ab);
+}
+#home:before {
+  content: '';
+  position: absolute;
+  inset: clamp(8px, 1.8vw, 24px);
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #d59e5d77, transparent 30%, transparent 70%, #d59e5d77) 0 0/100% 1px no-repeat,
+    linear-gradient(90deg, #d59e5d77, transparent 30%, transparent 70%, #d59e5d77) 0 100%/100% 1px no-repeat;
+}
+.top,
+.foot {
+  font: 12px IBM;
+  letter-spacing: 0.13em;
+  color: #e8d2ad;
+  left: 4%;
+  right: 4%;
+}
+.top {
+  top: max(5.5%, 28px);
+}
+.top span:first-child {
+  font: 14px Rye;
+  color: var(--gilt);
+}
+.top span:last-child {
+  font-size: 11px;
+}
+.foot {
+  bottom: max(5%, 25px);
+}
+.foot span {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+#front {
+  width: min(46vw, 660px);
+  left: 5.4%;
+  top: 49%;
+  text-align: center;
+}
+#home h1 {
+  font-size: 0;
+  letter-spacing: 0;
+  line-height: 0;
+  margin: 1vh 0 0;
+  filter: drop-shadow(0 6px 14px #050a19a8);
+}
+#titles svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  text-shadow: none;
+}
+#titles .rule,
+#skins .rule {
+  font: 12px IBM;
+  letter-spacing: 0.27em;
+  color: #ffd28a;
+  margin: auto;
+  max-width: 72%;
+  text-shadow: 0 2px 8px #000;
+}
+#titles i {
+  font: normal 14px serif;
+  color: #fff1b9;
+}
+#home .rule:before,
+#home .rule:after {
+  height: 4px;
+  background:
+    linear-gradient(to left, #da914b, transparent) 0 0/100% 1px no-repeat,
+    linear-gradient(to left, #da914b80, transparent) 100% 100%/70% 1px no-repeat;
+}
+#home .rule:after {
+  transform: scaleX(-1);
+}
+#titles .sub {
+  color: #fff1d5;
+  font: clamp(11px, 1.05vw, 16px) IBM;
+  letter-spacing: 0.44em;
+  margin: -0.5vw 0 0 0.44em;
+  text-shadow: 0 1px 6px #000;
+}
+#join {
+  margin-top: clamp(24px, 5.2vh, 55px);
+  width: min(78%, 414px);
+  gap: 11px;
+}
+#join label,
+#closet small {
+  font: 11px IBM;
+  color: #e8c999;
+  letter-spacing: 0.18em;
+}
+#join label {
+  margin-bottom: -4px;
+}
+#join input {
+  height: 46px;
+  min-width: 0;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 1px solid #aa845a;
+  background: linear-gradient(90deg, #121f32df, #071020cd);
+  color: #fff3d7;
+  box-shadow: inset 0 4px 8px #0208104f;
+  font: 17px IBM;
+}
+#join #alias {
+  background: linear-gradient(90deg, #192940ec, #0b1424d6);
+}
+#join input:focus {
+  outline: 1px solid #ffc880;
+}
+#home button,
+#studio button,
+#panel button,
+#station button {
+  color: var(--moon);
+  border-color: #816242;
+  background: var(--glass);
+}
+#home button {
+  font: 14px IBM;
+  transition:
+    filter 0.2s,
+    color 0.2s;
+}
+#home button:hover,
+#studio button:hover,
+#panel button:hover,
+#station button:hover {
+  filter: brightness(1.23);
+  outline-color: var(--gilt);
+  color: #fff8df;
+}
+#home #join button {
+  min-height: 46px;
+}
+#joinRow #browse {
+  flex: 0 0 auto;
+  border-inline: 1px solid #987853;
+  font-size: 13px;
+  padding-inline: 14px;
+}
+#home #join .primary,
+#studio .primary,
+#panel .primary,
+#station .primary {
+  clip-path: var(--notch);
+  background: linear-gradient(120deg, #f6be70, #ffe2a6 45%, #efad55);
+  color: #27162a;
+  border: 0;
+  font: 19px Rye;
+  box-shadow:
+    inset 0 2px #fff3bf,
+    inset 0 -4px #ab642c;
+  min-height: 51px;
+  padding: 11px 17px;
+}
+#enter span {
+  font: 16px IBM;
+  margin-top: 3px;
+}
+#join .row #host,
+#join .row #codeBtn {
+  background: transparent;
+  font: 13px IBM;
+  min-height: 30px;
+  padding: 0;
+  border: none;
+  text-align: left;
+  color: #eed6b0;
+}
+#join .row #codeBtn {
+  border-left: 1px solid #aa845a80;
+  text-align: right;
+}
+#join .row :is(#host, #codeBtn):hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  outline: none;
+}
+#msg {
+  color: #fee5b3;
+  text-align: center;
+  width: 100%;
+  left: 0;
+}
+#home .foot button {
+  background: none;
+  border: none;
+  color: var(--gilt);
+  padding: 0;
+  font: 13px IBM;
+}
+#skins {
+  bottom: auto;
+  top: 70%;
+  width: min(32vw, 314px);
+  filter: drop-shadow(0 2px 5px #030718);
+}
+#skins .rule {
+  font-size: 10px;
+  max-width: 85%;
+  letter-spacing: 0.2em;
+}
+#skins .row {
+  margin: 6px 0;
+  gap: 3px;
+  justify-content: center;
+}
+#skinName {
+  font: clamp(20px, 2.25vw, 31px) Rye;
+  color: #fff0cb;
+}
+#skins :is(#prev, #next) {
+  font: 32px/1 IBM;
+  border: none;
+  background: none;
+  color: #ffd18c;
+  min-height: 32px;
+}
+#skins #tailor {
+  background: #111d2cbb;
+  letter-spacing: 0.08em;
+  font: 13px IBM;
+  color: #ffe3ae;
+  border: 1px solid #ae895a;
+  min-height: 31px;
+  margin-top: 7px;
+}
+#dots {
+  color: #e9ba72;
+  font-size: 11px;
+  line-height: 1;
+}
+#panel,
+#card {
+  background: linear-gradient(150deg, #172537fc, #0a1020fc);
+  border-color: #ac8658;
+  color: #f7e7cb;
+}
+#panel header {
+  border-color: #9a7957;
+}
+#panel h2,
+#closet h2,
+#where,
+#arrive h2,
+#panel #contents h3 {
+  color: var(--hi);
+}
+#panel #contents p,
+#panel #contents small {
+  color: #c2c7c9;
+}
+#panel #contents .item,
+#closet .part div {
+  background: #091526c9;
+  border-color: #655642;
+}
+#panel #contents .floorTile {
+  background: #101e2f;
+  border-color: #7d654b;
+}
+#panel #contents .floorTile:disabled {
+  border-color: #f9c680;
+}
+#studio {
+  background: linear-gradient(90deg, #050b19f7, #081227d9 39%, transparent 68%);
+}
+#closet .part button {
+  color: var(--gilt);
+  background: none;
+}
+#spin {
+  color: var(--gilt);
+}
+#status,
+#tools {
+  gap: 0;
+  background: linear-gradient(90deg, #071225df, #101a2bab);
+  border-left: 2px solid #dba95f;
+}
+#status button,
+#tools button,
+#say {
+  background: transparent;
+  color: #ffebcb;
+  box-shadow: none;
+  border: none;
+  font: 12px IBM;
+}
+#status button + button,
+#tools button + button {
+  border-left: 1px solid #f3d29838;
+}
+#status #room,
+#tools #case {
+  color: var(--hi);
+}
+#status #mic.selected {
+  color: var(--patina);
+  background: #184339c9;
+}
+#tools {
+  top: 53px;
+  border-color: #896c48;
+}
+#tools button {
+  font-size: 11px;
+}
+#status button:hover,
+#tools button:hover,
+#say:hover {
+  background: #ffe6a61f;
+  outline: none;
+  color: #fff1cb;
+}
+#where {
+  font: 21px Rye;
+  letter-spacing: 0.035em;
+  text-shadow:
+    0 2px 6px #000,
+    0 0 22px #020710;
+}
+#tracker,
+#guide,
+#stats,
+#arrive,
+#toast,
+#say,
+#feed div,
+#invitation,
+#chat input,
+#chat button {
+  background: linear-gradient(90deg, #071126da, #141c2bc4);
+  border-color: #a87c50;
+  color: var(--moon);
+}
+#tracker,
+#stats,
+#guide {
+  font: 11px IBM;
+  letter-spacing: 0.04em;
+}
+#tracker,
+#stats {
+  color: var(--gilt);
+}
+#tracker {
+  padding: 5px 14px;
+  clip-path: var(--notch);
+}
+#guide {
+  background: linear-gradient(90deg, transparent, #060f1fe6 10%, #060f1fe6 90%, transparent);
+  padding-inline: 40px;
+}
+#prompt button {
+  clip-path: var(--notch);
+  font: 15px IBM;
+  background: #091325f2;
+  color: #ffdaa2;
+  border-block: 2px solid #e2bb79;
+  padding: 12px 27px;
+}
+#radar {
+  border: 1px solid #b99060;
+  outline: 3px solid #0e18289c;
+  opacity: 0.89;
+}
+#arrive {
+  background: linear-gradient(90deg, transparent, #091427ee 15%, #071122ee 85%, transparent);
+}
+#cross {
+  background: var(--moon);
+}
+@media (max-width: 960px) {
+  #join {
+    width: 94%;
+  }
+  #front {
+    left: 4%;
+    width: 49vw;
+  }
+  #joinRow #browse {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  #home #join .primary {
+    font-size: 16px;
+    padding-inline: 12px;
+  }
+  #tools {
+    top: 48px;
+  }
+  #tools button,
+  #status button {
+    font-size: 11px;
+    padding: 6px 7px;
+  }
+  .foot span {
+    letter-spacing: 0.07em;
+  }
+}
+@media (max-width: 760px) {
+  #status,
+  #tools {
+    left: 6px;
+  }
+  #tools {
+    top: 54px;
+  }
+  #tools button {
+    padding: 5px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 690px) and (orientation: portrait) {
+  #home {
+    background: linear-gradient(#061022f6, transparent 28%, #07112633 38%, #071127e8 58%, #050b19f9);
+  }
+  #front {
+    position: static;
+    transform: none;
+    width: 100%;
+  }
+  #titles {
+    position: absolute;
+    top: 5.4%;
+    left: 50%;
+    width: min(88vw, 49vh);
+    transform: translateX(-50%);
+  }
+  #titles .rule,
+  .top,
+  .foot span,
+  #skins .rule,
+  #dots {
+    display: none;
+  }
+  #titles .sub {
+    font-size: 10px;
+    margin-top: -1vw;
+  }
+  #skins {
+    left: 50%;
+    width: min(66vw, 260px);
+    top: 42%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #skins .row {
+    width: 100%;
+    margin: 0;
+  }
+  #skinName {
+    font-size: 20px;
+  }
+  #skins #tailor {
+    margin-top: 1px;
+    min-height: 30px;
+    padding: 3px 16px;
+    font-size: 12px;
+  }
+  #join {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 10%;
+    width: min(86vw, 380px);
+    margin: 0;
+    gap: 8px;
+  }
+  #join #alias {
+    height: 41px;
+    padding: 6px 10px;
+  }
+  #join label {
+    font-size: 10px;
+  }
+  #home #join .row button {
+    min-height: 41px;
+  }
+  #home #join .row :is(#host, #codeBtn) {
+    min-height: 25px;
+    font-size: 12px;
+  }
+  #home #join #codeForm button {
+    min-height: 33px;
+    padding: 5px 10px;
+  }
+  #home #code {
+    height: 34px;
+  }
+  .foot {
+    left: 6%;
+    right: 6%;
+    bottom: 2.6%;
+  }
+  #home .foot button {
+    margin: auto;
+    font-size: 11px;
+    min-height: 26px;
+  }
+  #msg {
+    position: absolute;
+    bottom: auto;
+    top: 100%;
+    font-size: 11px;
+  }
+  #studio {
+    background: linear-gradient(transparent 28%, #081122ef 41%, #081323);
+  }
+  #spin {
+    font-size: 10px;
+  }
+}
+@media (max-height: 760px) and (min-width: 691px) {
+  #skins .rule,
+  #dots {
+    display: none;
+  }
+  #skins .row {
+    margin: 0;
+  }
+  #skins #tailor {
+    margin-top: 4px;
+  }
+  .foot {
+    bottom: 3.5%;
+  }
+}
+@media (max-height: 700px) and (max-width: 690px) and (orientation: portrait) {
+  #join label {
+    display: none;
+  }
+  #join {
+    gap: 5px;
+    bottom: 8%;
+  }
+  #home #join .row button,
+  #home #join #alias {
+    min-height: 33px;
+    height: 33px;
+    padding-block: 5px;
+  }
+  #home #join .row :is(#host, #codeBtn) {
+    height: 24px;
+  }
+  #skins {
+    top: 41%;
+    width: 84vw;
+  }
+  #home:has(#codeForm:not([hidden])) #skins #tailor {
+    display: none;
+  }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  #front {
+    top: 47%;
+    width: min(49vw, 85vh);
+  }
+  #home:before,
+  #titles .rule,
+  #skins .rule,
+  .top,
+  .foot span,
+  #join label,
+  #dots {
+    display: none;
+  }
+  #join {
+    gap: 6px;
+    margin-top: 10px;
+    width: 96%;
+  }
+  #home #join .row button,
+  #home #join #alias,
+  #home #join #code {
+    min-height: 29px;
+    height: 34px;
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+  #home #join .row :is(#host, #codeBtn) {
+    min-height: 23px;
+    height: 24px;
+    font-size: 11px;
+    padding: 0;
+  }
+  #home #join #enter {
+    font: 15px Rye;
+  }
+  #skins .row {
+    margin: 0;
+  }
+  #skins #tailor {
+    margin-top: 1px;
+    font-size: 11px;
+    min-height: 27px;
+  }
+  #skinName {
+    font-size: 19px;
+  }
+  .foot {
+    bottom: 2%;
+  }
+  #home .foot button {
+    font-size: 11px;
+    min-height: 22px;
+  }
+  #tools {
+    top: 48px;
+  }
+}
+@media (min-height: 611px) and (min-width: 691px) {
+  #skins {
+    top: 73.25%;
+  }
+  #skins .row {
+    margin: 3px auto;
+  }
+}
+@media (max-width: 690px) and (orientation: portrait) and (min-height: 701px) {
+  #skins {
+    top: 43.5%;
+  }
+  #join {
+    bottom: 14%;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #home #front {
+    width: min(49vw, 90vh);
+  }
+  #home #alias {
+    font-size: 15px;
+  }
+}

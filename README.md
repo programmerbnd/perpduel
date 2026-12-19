@@ -2,7 +2,19 @@
 
 PvP for perps. Pick a side in a simulated BTC duel and play a rematch in the saloon.
 
-## Play locally
+## Frontier · Multiplayer game
+
+[Play Frontier locally](frontier/README.md) with Node.js 20 or newer. Explore the town, sit down with friends and trade live Hyperliquid prices using paper balances. No wallet or real orders are involved.
+
+```sh
+cd frontier
+npm ci
+npm start
+```
+
+Open [localhost on port 4173](http://localhost:4173). Windows and macOS launchers are also included in [frontier](frontier/).
+
+## Original demo and website
 
 Open [practice.html](web/public/practice.html) in Chrome. Select **Enter the Saloon**, choose **Long**
 or **Short**, watch the result and select **Rematch**. The page chooses between two prerecorded paths.

@@ -1,0 +1,19 @@
+{
+  "name": "perpduel-frontier",
+  "version": "0.6.0",
+  "description": "PerpDuel Frontier multiplayer trading saloon",
+  "main": "server.mjs",
+  "scripts": {
+    "test": "node test-paper.mjs && node test-feed.mjs && node test-live.mjs && node test-jack.mjs && node test-street.mjs && node test.mjs && node test-party.mjs && node test-clans.mjs",
+    "start": "node server.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.187.0",
+    "ws": "^8.23.3"
+  },
+  "private": true
+}

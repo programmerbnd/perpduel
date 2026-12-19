@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <link rel="icon" href="data:," />
+    <title>PerpDuel • The Frontier</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/intro.css" />
+    <link rel="stylesheet" href="/exits.css" />
+    <link rel="stylesheet" href="/expansion.css" />
+    <link rel="stylesheet" href="/seat.css" />
+    <link rel="stylesheet" href="/tradebar.css" />
+    <link rel="stylesheet" href="/district.css" />
+    <link rel="stylesheet" href="/frontier-ui.css" />
+    <script type="importmap">
+      { "imports": { "three": "/vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="shade"></div>
+    <div id="home">
+      <div class="top">
+        <span>★ &nbsp; MERCY SWITCH</span><span>PAPER TRADING &nbsp; / &nbsp; NO REAL FUNDS</span>
+      </div>
+      <div id="front">
+        <div id="titles">
+          <div class="rule"><i>✦</i> THE SILVER ACE <i>✦</i></div>
+          <h1 aria-label="PerpDuel">
+            <svg viewBox="0 0 600 133" aria-hidden="true">
+              <defs>
+                <linearGradient id="leaf" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#fff3bf" />
+                  <stop offset=".52" stop-color="#ffe099" />
+                  <stop offset=".53" stop-color="#f7c476" />
+                  <stop offset="1" stop-color="#eca651" />
+                </linearGradient>
+                <path id="brandArc" d="M16 115 Q300 62 584 115" />
+                <text id="brandLetters" font-size="98" font-family="Rye" letter-spacing="-1">
+                  <textPath href="#brandArc" textLength="570" lengthAdjust="spacingAndGlyphs">
+                    PERPDUEL
+                  </textPath>
+                </text>
+              </defs>
+              <g stroke-linejoin="round" paint-order="stroke fill">
+                <use href="#brandLetters" y="9" stroke="#080f1a" stroke-width="10" />
+                <use href="#brandLetters" y="7" fill="#934627" stroke="#934627" stroke-width="4" />
+                <use href="#brandLetters" fill="url(#leaf)" stroke="#381d1c" stroke-width="5" />
+              </g>
+            </svg>
+          </h1>
+          <div class="sub">PVP FOR PERPS</div>
+        </div>
+        <form id="join">
+          <label for="alias">RIDER NAME</label>
+          <input id="alias" required maxlength="16" autocomplete="off" placeholder="Pick a name" />
+          <div class="row" id="joinRow">
+            <button class="primary" type="submit" id="enter">Enter town <span>➤</span></button
+            ><button type="button" id="browse">Browse lobbies</button>
+          </div>
+          <div class="row">
+            <button type="button" id="host">+ Private lobby</button
+            ><button id="codeBtn" type="button">Join by code</button>
+          </div>
+          <div id="codeForm" class="row" hidden>
+            <input
+              id="code"
+              maxlength="6"
+              placeholder="ROOM CODE"
+              aria-label="Lobby code"
+              autocomplete="off"
+            /><button type="button" id="go" class="primary">Join →</button>
+          </div>
+          <small id="msg" role="status"></small>
+        </form>
+      </div>
+      <div id="skins">
+        <div class="rule">YOUR OUTLAW</div>
+        <div class="row">
+          <button id="prev" aria-label="Previous outfit">‹</button><span id="skinName"></span
+          ><button id="next" aria-label="Next outfit">›</button>
+        </div>
+        <div id="dots"></div>
+        <button id="tailor">Customize</button>
+      </div>
+      <div class="foot">
+        <button id="how">✧ &nbsp; Field guide</button
+        ><span>DUELS &nbsp; ◆ &nbsp; TOURNAMENTS &nbsp; ◆ &nbsp; CLAN WARS</span>
+      </div>
+    </div>
+    <div id="studio" hidden>
+      <div id="closet">
+        <h2>The Outfitters</h2>
+        <div id="parts"></div>
+        <div class="row" id="finish">
+          <button id="cancel">Cancel</button><button id="random">Random</button
+          ><button class="primary" id="apply">Wear it</button>
+        </div>
+      </div>
+      <div id="spin">Drag to turn</div>
+    </div>
+    <div id="hud" hidden>
+      <div id="status">
+        <button id="room">★ PUBLIC</button><button id="people">Players</button
+        ><button id="mic">Mic off</button><button id="menu" aria-label="Open menu">☰</button>
+      </div>
+      <div id="invitation" hidden></div>
+      <div id="where"></div>
+      <div id="tools">
+        <button id="lift">L　Town</button><button id="clans">K　Clans</button
+        ><button hidden id="ride">R　Ride</button><button hidden id="streetExit">X　Street</button
+        ><button id="case"></button>
+      </div>
+      <canvas width="336" height="202" id="radar" aria-label="Floor map"></canvas>
+      <div id="arrive" hidden></div>
+      <div id="stats"></div>
+      <div id="cross"></div>
+      <div id="tracker"></div>
+      <div id="prompt"></div>
+      <div id="guide">
+        WASD &nbsp; Move　·　E &nbsp; Interact　·　L &nbsp; Town　·　F &nbsp; Tables　·　T &nbsp; Chat　·　B
+        &nbsp; Emote　·　Esc &nbsp; Cursor
+      </div>
+      <div id="touch">
+        <div id="stick"><i></i></div>
+        <button id="jump">↑</button>
+      </div>
+      <div id="feed"></div>
+      <button id="say">T　Chat</button>
+      <form id="chat" hidden>
+        <input id="message" placeholder="Message the room…" maxlength="200" autocomplete="off" /><button>
+          Send
+        </button>
+      </form>
+      <div id="station" hidden>
+        <section id="card">
+          <header>
+            <span
+              ><small id="format"></small>
+              <h2 id="tableName"></h2></span
+            ><span id="partyTime" hidden></span><button id="leave">Stand up ×</button>
+          </header>
+          <div id="desk">
+            <div id="party" hidden></div>
+            <div id="left">
+              <div id="priceRow">
+                <span><small>PDX / SIM</small><b id="price"></b></span><strong id="timer"></strong>
+              </div>
+              <canvas id="plot" width="900" height="365"></canvas>
+              <div id="trades">
+                <button data-side="1">▲ Long <kbd>1</kbd></button
+                ><button data-side="0">Flat <kbd>2</kbd></button
+                ><button data-side="-1">▼ Short <kbd>3</kbd></button>
+              </div>
+            </div>
+            <div id="right">
+              <div class="subhead">TABLE STANDINGS</div>
+              <div id="seats"></div>
+              <div id="result"></div>
+              <button id="call">Invite a player</button><button class="primary" id="ready">Ready up</button>
+            </div>
+          </div>
+          <div id="terms">
+            Open a position to qualify. Changing sides costs 0.03% per leg. Highest net return wins.
+          </div>
+        </section>
+      </div>
+    </div>
+    <aside id="panel" hidden>
+      <header>
+        <h2 id="panelTitle"></h2>
+        <button id="close" aria-label="Close panel">×</button>
+      </header>
+      <div id="contents"></div>
+    </aside>
+    <div id="toast" role="status"></div>
+    <script type="module" src="/intro.js"></script>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

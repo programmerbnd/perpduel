@@ -1,0 +1,352 @@
+#tools {
+  display: flex;
+  gap: 5px;
+  top: 58px;
+  left: 16px;
+  align-items: center;
+}
+#tools button {
+  font: 12px IBM;
+  min-height: 32px;
+  padding: 6px 11px;
+  background: #101010db;
+}
+#tools button:hover {
+  background: #555;
+}
+#case {
+  max-width: 220px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#radar {
+  position: fixed;
+  right: 15px;
+  bottom: 51px;
+  width: 168px;
+  height: 101px;
+  border: 1px solid #7778;
+  box-shadow: 0 6px 30px #0003;
+  image-rendering: auto;
+}
+#arrive {
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  background: #0d0d0de8;
+  border-block: 1px solid #ccc;
+  padding: 15px 65px;
+  animation: arrival 1.64s ease forwards;
+  pointer-events: none;
+  z-index: 2;
+}
+#arrive h2 {
+  margin-top: 5px;
+}
+@keyframes arrival {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 15px);
+  }
+  15%,
+  76% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
+#joinRow {
+  align-items: stretch;
+}
+#joinRow #browse {
+  flex: 0 1 auto;
+}
+#joinRow #enter {
+  font-size: 14px;
+  padding-inline: 14px;
+}
+#panel #contents .floorTile {
+  padding: 0;
+  border-color: #464646;
+  overflow: hidden;
+}
+#panel #contents .floorTile:disabled {
+  opacity: 0.7;
+  border-color: white;
+}
+.scenery {
+  position: relative;
+  display: block;
+  min-height: 96px;
+  background-size: cover;
+  background-position: center 47%;
+  box-shadow: inset 0 0 45px #0008;
+  background-color: #202022;
+}
+.scenery.saloon {
+  background-image: url('/saloon.png');
+}
+.scenery.mine {
+  background-image: url('/mine.png');
+}
+.scenery.roof {
+  background-image: url('/roof.png');
+}
+.scenery span {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  font: 15px Pixel;
+  background: #0a0a0a;
+  padding: 4px 8px;
+}
+.floorName {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 20px Rye;
+  padding: 12px 12px 5px;
+}
+#contents .floorTile p {
+  font: 12px/1.55 IBM;
+  padding: 0 12px 5px;
+  color: #ddd;
+}
+.journalHeading {
+  font: 25px Rye;
+  line-height: 1.2;
+}
+#contents .storyText {
+  font:
+    17px/1.55 Georgia,
+    serif;
+  letter-spacing: 0.01em;
+  color: #f5f4ec;
+  padding: 10px 0;
+  border-block: 1px solid #555;
+}
+.record summary {
+  cursor: pointer;
+  color: #eee;
+}
+.record p {
+  padding: 8px;
+  font-family: Georgia, serif;
+}
+.lobbyList {
+  display: grid;
+  gap: 10px;
+}
+.lobbyList .venue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 20px Rye;
+  background: #202021;
+  min-height: 72px;
+}
+.crest {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.crest > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.crest > b {
+  font: 26px Georgia;
+  border: 1px solid #ccc;
+  padding: 5px 8px;
+  min-width: 45px;
+  text-align: center;
+  background: #292928;
+  clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%);
+}
+.clanRow {
+  border: 1px solid #505050;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+#contents p {
+  overflow-wrap: anywhere;
+}
+.sigils {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+#contents .sigils button {
+  text-align: center;
+  font-size: 24px;
+}
+.clanField input {
+  display: block;
+  width: 100%;
+  font: 15px IBM;
+  letter-spacing: 0;
+  margin-top: 6px;
+}
+.slider {
+  display: block;
+  padding: 12px 0;
+}
+.slider input {
+  accent-color: #efefed;
+  display: block;
+  width: 100%;
+  padding: 0;
+  min-height: 20px;
+  margin: 9px 0 0;
+}
+.slider b {
+  float: right;
+}
+#status #room {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#tracker {
+  top: 51px;
+}
+#contents .item {
+  flex-wrap: wrap;
+}
+#seats .seat span {
+  overflow-wrap: anywhere;
+  max-width: 66%;
+}
+#stats {
+  background: #090909de;
+}
+@media (max-width: 1150px) {
+  #tracker {
+    top: 98px;
+  }
+  #where {
+    display: none;
+  }
+  #tools {
+    top: 57px;
+  }
+  #toast {
+    top: 24%;
+  }
+}
+@media (max-width: 760px) {
+  #tools {
+    left: 7px;
+    top: 55px;
+  }
+  #tools button {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  #case {
+    max-width: 175px;
+  }
+  #radar {
+    width: 107px;
+    height: 64px;
+    bottom: 107px;
+    right: 9px;
+  }
+  #status #room {
+    max-width: 112px;
+  }
+  #status {
+    left: 6px;
+  }
+  #joinRow #enter {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  #toast {
+    top: 28%;
+  }
+  #arrive {
+    width: 90%;
+    top: 36%;
+    padding: 12px 0;
+  }
+}
+@media (max-height: 580px) {
+  #tools {
+    top: 48px;
+  }
+  #tracker {
+    top: 85px;
+  }
+  #toast {
+    top: 32%;
+  }
+  #radar {
+    bottom: 15px;
+    width: 130px;
+    height: 78px;
+  }
+  #guide {
+    display: none;
+  }
+}
+#closet .part {
+  margin-top: 8px;
+}
+#closet .part div {
+  margin-top: 2px;
+}
+#closet .part button {
+  padding-block: 1px;
+}
+#finish {
+  margin-top: 13px;
+}
+@media (min-width: 991px) {
+  #closet {
+    max-height: 94vh;
+  }
+}
+@media (max-width: 690px) and (orientation: portrait) {
+  #joinRow #enter {
+    font-size: 11px;
+  }
+  #joinRow #browse {
+    padding-inline: 9px;
+  }
+  #closet .part {
+    margin-top: 3px;
+  }
+  #closet .part span {
+    font-size: 14px;
+  }
+  #closet .part button {
+    min-height: 22px;
+    font-size: 19px;
+  }
+  #closet .part small {
+    font-size: 10px;
+  }
+  #closet {
+    bottom: 0;
+    height: 61%;
+  }
+  #tools {
+    gap: 3px;
+  }
+  #tools button {
+    padding: 6px;
+  }
+  #status #room {
+    max-width: 100px;
+  }
+  #status button {
+    padding-inline: 7px;
+  }
+}

@@ -1,0 +1,119 @@
+#panel:has(.silverAce) {
+  width: min(460px, calc(100vw - 24px));
+  padding: 16px;
+}
+.silverAce {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.jackSpread,
+.jackButtons,
+.jackCards {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.jackSpread {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.jackSpread span:last-child {
+  flex: none;
+}
+#contents .silverAce button,
+.silverAce button {
+  flex: 1;
+  text-align: center;
+  padding: 7px 5px;
+  min-height: 37px;
+}
+.silverAce .jackChoice {
+  background: #eeeae0;
+  color: #101010;
+  border-color: #fff;
+  font-weight: bold;
+}
+.jackFelt {
+  background: repeating-linear-gradient(45deg, #252525 0 5px, #282828 5px 6px);
+  border: 4px double #aaa;
+  padding: 10px 12px;
+  display: grid;
+  gap: 10px;
+}
+.jackCards {
+  flex-wrap: wrap;
+}
+.jackCards label {
+  min-width: 74px;
+  font-size: 12px;
+}
+.jackCards span {
+  font:
+    bold 17px Georgia,
+    serif;
+  display: grid;
+  place-items: center;
+  background: #f7f4ec;
+  color: #111;
+  width: 39px;
+  height: 51px;
+  border-radius: 4px;
+  box-shadow: 1px 3px #0008;
+}
+.jackCards .graySuit {
+  color: #666;
+}
+.jackCards .hole {
+  background: repeating-linear-gradient(45deg, #111 0 3px, #3b3b3b 3px 5px);
+  border: 3px solid #eee;
+  color: white;
+}
+.jackCall {
+  font: 19px Rye;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.jackPlayer {
+  padding-top: 6px;
+  border-top: 1px solid #555;
+}
+.jackPlayer .jackCards {
+  margin-top: 4px;
+}
+.jackPlayer .jackCards span {
+  font-size: 13px;
+  width: 31px;
+  height: 30px;
+}
+.jackHint {
+  font-size: 12px;
+  color: #c8c6bf;
+}
+.jackHint summary {
+  cursor: pointer;
+  padding: 5px 0;
+}
+.jackHint div {
+  margin-bottom: 8px;
+}
+@media (max-height: 500px) {
+  .jackFelt {
+    padding: 5px;
+    gap: 3px;
+  }
+  .jackCards span {
+    height: 30px;
+  }
+  .silverAce {
+    gap: 4px;
+  }
+  #panel:has(.silverAce) header {
+    padding-bottom: 4px;
+  }
+  #panel:has(.silverAce) #contents {
+    padding-top: 4px;
+  }
+}

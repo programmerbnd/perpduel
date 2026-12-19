@@ -1,0 +1,12 @@
+**
+!package.json
+!package-lock.json
+!server.mjs
+!party.mjs
+!clans.mjs
+!public/
+!public/**
+**/.DS_Store
+**/.env*
+**/*.key
+**/*.pem

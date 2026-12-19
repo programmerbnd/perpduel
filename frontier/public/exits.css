@@ -1,0 +1,58 @@
+#paperExits {
+  width: min(410px, 94vw);
+  padding: 22px;
+  color: #ffe9c4;
+  background: linear-gradient(140deg, #162536, #090e19);
+  border: 1px solid #b98c4d;
+  font: 14px/1.5 IBM;
+  box-shadow: 0 24px 80px #010511c9;
+}
+#paperExits::backdrop {
+  background: #01071880;
+}
+#paperExits form,
+#paperExits label {
+  display: grid;
+  gap: 10px;
+}
+#paperExits header,
+#paperExits footer,
+#paperExits [data-options] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+#paperExits input {
+  width: 100%;
+  border: 1px solid #665339;
+  padding: 10px;
+  color: #fff6dc;
+  background: #090e16;
+  font: 16px IBM;
+}
+#paperExits p {
+  margin: 2px 0;
+  font-size: 12px;
+  color: #adbdca;
+}
+#paperExits [data-mark] {
+  color: #ffc06b;
+}
+#paperExits small {
+  color: #ff9685;
+}
+#paperExits button {
+  padding: 9px;
+  background: #192a3b;
+  color: inherit;
+  border-color: #846443;
+  font-size: 13px;
+}
+#paperExits button[type='submit'] {
+  background: #ffc16c;
+  color: #23131b;
+}
+.trading #toast {
+  z-index: 15;
+}
