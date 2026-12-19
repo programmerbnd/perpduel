@@ -7,7 +7,7 @@ import http from 'node:http'
 import https from 'node:https'
 import { createHash, randomBytes, randomInt } from 'node:crypto'
 import fs from 'node:fs'
-import { dirname, resolve, extname, sep } from 'node:path'
+import { dirname, resolve, extname, sep, relative, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { WebSocketServer } from 'ws'
 import { partySpecs, partyState, partyInput, resetParty, startParty, tickParty } from './party.mjs'
@@ -17,7 +17,10 @@ const root = dirname(fileURLToPath(import.meta.url)),
   pub = resolve(root, 'public'),
   env = process.env
 const file = resolve(env.DATA_FILE || resolve(root, 'frontier-data.json'))
-if (file.startsWith(pub + sep)) throw Error('Keep DATA_FILE outside public/')
+// path.relative handles drive letters and case-insensitive paths on Windows.
+const profilePath = relative(pub, file)
+if (!isAbsolute(profilePath) && !profilePath.startsWith('..' + sep))
+  throw Error('Keep DATA_FILE outside public/')
 const ice = JSON.parse(env.ICE_SERVERS || '[]')
 if (!Array.isArray(ice)) throw Error('ICE_SERVERS must be a JSON array')
 const mime = {
@@ -130,7 +133,9 @@ const publicNames = new Map([
 const privateRooms = new Map((saved.lobbies || []).map((lobby) => [lobby.code, lobby]))
 const digest = (t) => createHash('sha256').update(t).digest('hex')
 let pending = false
+let saveTimer
 function save() {
+  clearTimeout(saveTimer)
   if (!pending) return
   try {
     fs.mkdirSync(dirname(file), { recursive: true })
@@ -145,12 +150,14 @@ function save() {
     pending = false
   } catch (e) {
     console.error('Cannot persist profiles:', e.message)
+    // A temporary file lock must not suppress all subsequent profile writes.
+    saveTimer = setTimeout(save, 2000).unref()
   }
 }
 function dirty() {
   if (!pending) {
     pending = true
-    setTimeout(save, 80)
+    saveTimer = setTimeout(save, 80)
   }
 }
 const clean = (str, n) =>
@@ -658,7 +665,10 @@ function award(g, active) {
       s.p.xp += win ? 50 : 20
       update(s)
     }
-  dirty()
+  // Commit both players' awards before emitting the result. A Windows process
+  // termination can bypass the signal handlers and the debounced save.
+  pending = true
+  save()
   notify()
   publish(g)
 }
@@ -726,14 +736,30 @@ function tick(g, now) {
   else publish(g)
 }
 
+// Use the open road in front of the depot. Check current positions so that
+// people walking away from the spawn point free up their spot immediately.
+function streetArrival(room) {
+  const street = [...room.users.values()].filter((s) => s.floor === 3)
+  let best, clearance = -1
+  for (const z of [26, 28, 30, 32, 34]) {
+    for (const x of [0, -1.8, 1.8, -3.6, 3.6, -5.4, 5.4]) {
+      const gap = Math.min(...street.map((s) => Math.hypot(s.x - x, s.z - z)))
+      if (gap >= 1.7) return { x, z }
+      if (gap > clearance) {
+        clearance = gap
+        best = { x, z }
+      }
+    }
+  }
+  return best
+}
 function spawn(p, room, ws) {
   return {
     p,
     room,
     ws,
-    x: Math.random() * 0.8 - 0.4,
+    ...streetArrival(room),
     y: 0,
-    z: 26,
     a: 0,
     run: false,
     voice: false,

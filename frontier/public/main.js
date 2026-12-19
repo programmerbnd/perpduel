@@ -1165,6 +1165,14 @@ function animate(now) {
         mounted || pos != null ? 'sit' : a.until > now ? a.act : q.table >= 0 ? 'sit' : '',
         q.voice && voice.speaking(id),
       )
+      // Doorways and fast travel can put a second hat inside the camera.
+      // Keep tracking the rider so they reappear as soon as the view clears.
+      if (pos == null && !trader &&
+          Math.hypot(a.root.position.x - cam.position.x, a.root.position.z - cam.position.z) < 0.85) {
+        a.root.visible = false
+        if (a.horse) a.horse.root.visible = false
+        if (a.pet) a.pet.root.visible = false
+      }
       if (a.words && a.expires < now) {
         a.root.remove(a.words)
         a.words.material.map.dispose()

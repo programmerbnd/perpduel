@@ -4,7 +4,7 @@ import { once } from 'node:events'
 import WebSocket from 'ws'
 import { setTimeout as pause } from 'node:timers/promises'
 import { tmpdir } from 'node:os'
-import { unlinkSync } from 'node:fs'
+import { readFileSync, unlinkSync } from 'node:fs'
 const file = tmpdir() + '/trial-' + Date.now() + '.json'
 let srv, url
 async function start() {
@@ -107,7 +107,15 @@ try {
   assert.equal(outcome.table.history.length, 61)
   assert.ok(outcome.table.seats.every((v) => v.entry === null && v.side === 0))
   assert.equal(outcome.table.trades.filter((t) => t.side === 0).length, 2)
-  console.log('Result', outcome.table.seats)
+  // Check durability at the result boundary, before any graceful shutdown can flush.
+  const { accounts } = JSON.parse(readFileSync(file, 'utf8'))
+  for (const id of [a.id, b.id]) {
+    const saved = accounts.find((p) => p.id === id)
+    const won = outcome.table.winners.includes(id)
+    assert.equal(saved.xp, won ? 50 : 20)
+    assert.equal(saved.wins, Number(won))
+  }
+  console.log('Both players’ XP and wins persisted at the result')
   a.emit('ready')
   d.emit('ready')
   const again = await a.take(

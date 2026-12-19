@@ -42,6 +42,8 @@ try {
   const a = await join('Wren', 'create'),
     b = await join('Dove', a.room)
   assert.equal(a.players[0].floor, 3)
+  const [first, second] = b.players
+  assert.ok(Math.hypot(first.x - second.x, first.z - second.z) >= 1.7, 'street arrivals must be spaced apart')
   a.emit('move', { x: 2, z: -19, riding: true })
   assert.equal((await b.take('move')).riding, true)
   const visit = async (p, n) => {
