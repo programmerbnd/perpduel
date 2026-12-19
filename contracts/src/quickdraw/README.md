@@ -46,6 +46,29 @@ Run `node scripts/probe-el1read.mjs` from the repository root to see the current
 - Records are per address. One person with two addresses can trade wins, so the tallies are casual and are not a ranking.
 - `EL1ReadPrices` reports no timestamp, so it only works with the staleness limit turned off until the real interface is known.
 
+## Play it locally
+
+Two players share one browser tab. Prices come from the stand-in, on a local test chain. Needs Foundry and Node 24.
+
+```powershell
+Set-Location contracts
+forge build
+Set-Location ../web
+npm ci
+npm run quickdraw:chain
+```
+
+Leave that running. In a second terminal:
+
+```powershell
+Set-Location web
+npm run dev:quickdraw
+```
+
+Open [the local page](http://localhost:5490). Player one picks a side and a clock and challenges, player two accepts, and anyone settles after the bell.
+The market desk at the bottom can push the price, freeze the feed until it goes stale, or cut it, to show the contract refusing a bad price.
+The page is only served by this dev command. The release build does not contain it.
+
 ## Tests
 
 ```powershell

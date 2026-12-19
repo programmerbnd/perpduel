@@ -1,0 +1,184 @@
+/* Quick Draw, local dev page only. Uses the site's tokens: black ground, pixel display face, no rounded corners. */
+
+.qd {
+  display: grid;
+  gap: 28px;
+  padding-bottom: 64px;
+}
+
+.qd-warn {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: var(--px) solid var(--line-3);
+  color: var(--ink);
+}
+
+.qd-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  padding: 24px 0;
+  border-top: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+}
+
+.qd-price .label,
+.qd-seat .label,
+.qd-desk .label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.qd-num {
+  font-family: var(--display);
+  font-size: clamp(44px, 9vw, 104px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qd-dim {
+  color: var(--mute);
+}
+
+.qd-sub {
+  margin-top: 10px;
+  font-family: var(--display);
+  font-size: 18px;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.qd-up {
+  color: var(--up);
+}
+
+.qd-down {
+  color: var(--down);
+}
+
+.qd-flat {
+  color: var(--dim);
+}
+
+.qd-h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(40px, 7vw, 84px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qd-state .btn {
+  margin-top: 18px;
+}
+
+.qd-facts {
+  display: flex;
+  gap: 28px;
+  margin-top: 18px;
+  font-family: var(--display);
+  text-transform: uppercase;
+}
+
+.qd-facts dt {
+  font-size: 14px;
+  color: var(--faint);
+}
+
+.qd-facts dd {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qd-note {
+  padding: 10px 12px;
+  border-left: var(--px) solid var(--up);
+  background: var(--panel);
+}
+
+.qd-note.qd-bad {
+  border-left-color: var(--down);
+  color: var(--down);
+}
+
+.qd-seats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.qd-seat {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 18px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+}
+
+.qd-seat.qd-won {
+  border: var(--px) solid var(--ink);
+}
+
+.qd-side {
+  font-family: var(--display);
+  font-size: 56px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.qd-long {
+  color: var(--up);
+}
+
+.qd-short {
+  color: var(--down);
+}
+
+.qd-tally {
+  font-family: var(--display);
+  font-size: 18px;
+  color: var(--dim);
+}
+
+.qd-seg {
+  display: flex;
+}
+
+.qd-seg button {
+  flex: 1;
+}
+
+.qd-desk {
+  display: grid;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-2);
+}
+
+.qd-desk-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.qd-small {
+  font-size: 13px;
+  max-width: 68ch;
+}
+
+@media (max-width: 720px) {
+  .qd-board,
+  .qd-seats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
