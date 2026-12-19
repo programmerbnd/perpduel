@@ -1,0 +1,77 @@
+/* A root filter keeps fixed-position overlays anchored to the viewport. */
+html.monochrome,
+.monochrome dialog:modal,
+.monochrome dialog:modal::backdrop {
+  filter: grayscale(1);
+}
+.monochrome {
+  --gilt: #eee;
+  --moon: #fafafa;
+  --hi: #fff;
+}
+.printMode {
+  display: inline-flex;
+  gap: 0.65em;
+  align-items: center;
+  white-space: nowrap;
+}
+.printMode::before {
+  content: '';
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  width: 0.85em;
+  height: 0.85em;
+  background: linear-gradient(105deg, currentColor 50%, transparent 50%);
+}
+.printMode b {
+  font:
+    0.85em IBM,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  padding: 2px 4px;
+  min-width: 3.3em;
+  text-align: center;
+}
+.printMode[aria-pressed='true'] b {
+  background: white;
+  color: #111;
+}
+#panel #monoSettings {
+  width: 100%;
+  padding: 11px 14px;
+}
+#monoSettings b {
+  margin-left: auto;
+}
+#home .foot {
+  justify-content: flex-start;
+  gap: clamp(12px, 2.5vw, 36px);
+}
+#home .foot span {
+  margin-left: auto;
+}
+#home .foot button:focus-visible,
+#panel #monoSettings:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  #home .foot span {
+    display: none;
+  }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  #home .foot {
+    justify-content: space-between;
+  }
+}
+#home .foot button {
+  padding-inline: 6px;
+}
+#home .foot button:hover:not(:focus-visible) {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

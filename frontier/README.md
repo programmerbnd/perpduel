@@ -6,6 +6,10 @@ A multiplayer Western trading town for friends. Ride across Main Street, play ca
 
 Click **Draw** or press Enter for the two-second title reveal with cocking, gunshot and whistle effects. **Skip** opens the title menu directly. Intro mute is independent of the game sound switch in the menu. Adjust the game volume in Settings. These effects are generated locally with Web Audio. The game contains no song or ElevenLabs recordings.
 
+### Color and black & white
+
+Color is the default. Select **Black & white** beside **Field guide** on the title screen or in **Menu → Settings** during play. The change applies immediately to the town, menus and trading tables. Your browser saves the setting for the next visit. Other players keep their own choice.
+
 ## Your first night in Mercy Switch
 
 Pick The Frontier, Railway Saloon or Midnight Saloon to join a public crowd. Each lobby includes Main Street and seven destinations. Create a named private room if you want the place to yourselves.

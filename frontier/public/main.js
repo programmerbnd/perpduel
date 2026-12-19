@@ -121,6 +121,7 @@ import { buildWorld } from './world.js'
 import { party } from './saloon.js'
 import { makeSpectators } from './spectate.js'
 import { makeActor, makeHands, wardrobe } from './actors.js'
+import { preferences, applyPrint } from './display.js'
 import { talk } from './voice.js'
 const $ = (id) => document.getElementById(id),
   canvas = $('game'),
@@ -183,7 +184,8 @@ const cfg = {
   hints: true,
   map: true,
   ambient: true,
-  ...JSON.parse(store.frontierSettings || '{}'),
+  monochrome: false,
+  ...preferences,
 }
 const tablesAt = [
   [0, -3, 'High Noon', '1v1 duel'],
@@ -460,7 +462,18 @@ scene.background = new T.Color(0x171717)
 const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
 gl.shadowMap.enabled = cfg.quality >= 1 && !matchMedia('(pointer:coarse)').matches
 gl.shadowMap.type = T.PCFShadowMap
-canvas.style.filter = 'contrast(1.035) saturate(1.07)'
+function updatePrint() {
+  applyPrint(cfg.monochrome)
+  // Lift the midtones under the street lamps, retaining the depth of the night sky.
+  canvas.style.filter = cfg.monochrome ? 'brightness(1.16) contrast(1.05)' : 'contrast(1.035) saturate(1.07)'
+}
+function togglePrint() {
+  cfg.monochrome = !cfg.monochrome
+  updatePrint()
+  store.frontierSettings = JSON.stringify(cfg)
+}
+on('monoToggle', togglePrint)
+updatePrint()
 scene.add(cam)
 await Promise.all(['Rye', 'Pixel', 'IBM'].map((f) => document.fonts.load('20px ' + f)))
 window.introStage?.('Opening the saloon…', 47)
@@ -1227,6 +1240,10 @@ function panel(title) {
     return
   }
   if (title === 'Settings') {
+    const print = $('monoToggle').cloneNode(true)
+    print.id = 'monoSettings'
+    print.onclick = togglePrint
+    add(print)
     settings(body, cfg, applySettings)
     return
   }

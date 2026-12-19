@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/tradebar.css" />
     <link rel="stylesheet" href="/district.css" />
     <link rel="stylesheet" href="/frontier-ui.css" />
+    <link rel="stylesheet" href="/display.css" />
     <script type="importmap">
       { "imports": { "three": "/vendor/three.module.js" } }
     </script>
@@ -88,8 +89,11 @@
         <button id="tailor">Customize</button>
       </div>
       <div class="foot">
-        <button id="how">✧ &nbsp; Field guide</button
-        ><span>DUELS &nbsp; ◆ &nbsp; TOURNAMENTS &nbsp; ◆ &nbsp; CLAN WARS</span>
+        <button id="how">✧ &nbsp; Field guide</button>
+        <button type="button" class="printMode" id="monoToggle" aria-label="Black &amp; white">
+          Black &amp; white <b></b>
+        </button>
+        <span>DUELS &nbsp; ◆ &nbsp; TOURNAMENTS &nbsp; ◆ &nbsp; CLAN WARS</span>
       </div>
     </div>
     <div id="studio" hidden>
@@ -178,6 +182,7 @@
       <div id="contents"></div>
     </aside>
     <div id="toast" role="status"></div>
+    <script type="module" src="/display.js"></script>
     <script type="module" src="/intro.js"></script>
     <script type="module" src="/main.js"></script>
   </body>
