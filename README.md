@@ -18,6 +18,12 @@ Your friend just went short on BTC. You can see their position across the table,
 
 ![First-person BTC duel at High Noon with a 10× long facing a 3× short across the table](docs/screenshots/high-noon.png)
 
+## Practice at one table
+
+The website’s **Play a practice duel** button opens [High Noon](web/public/table/) at `/table/`. Choose Full Color or Black & White, set leverage and play a 30-second BTC round against Doc. This stand-alone preview runs in the browser. Both seats share a public Hyperliquid midpoint or a clearly labelled simulated feed. Drag to look around, press **Q** for the chart, **1 / 2 / 3** to trade, **B** for color, **M** for mute and **Enter** to start or rematch.
+
+To host just the teaser, copy the [table folder](web/public/table/) unchanged to a static HTTP site. See [setup, asset sources and licences](web/public/table/README.md). The full multiplayer town below still uses its own game server.
+
 ## Play locally
 
 From the repository root, use [Node.js 20 or newer](https://nodejs.org/en/download) and a WebGL 2 browser.
@@ -109,7 +115,7 @@ The Telegram, ranked and prize systems above are outside the playable Frontier b
 | :--- | :--- |
 | [frontier/](frontier/) | The playable game. Three.js client, Node.js server, WebSockets, WebRTC, paper engine and tests. |
 | [docs/WINDOWS.md](docs/WINDOWS.md) | Windows setup, development map and playtest checklist. |
-| [web/](web/) | Landing page and the original standalone [BTC practice demo](web/public/practice.html), which uses two prerecorded outcomes. |
+| [web/](web/) | Landing page, [static High Noon bot duel](web/public/table/) and [archived recording](web/public/practice.html). |
 | [server/](server/) · [contracts/](contracts/) | Earlier Telegram, scoring and Solidity experiments. These run separately from Frontier and remain restricted to local testing. |
 | [GAME.md](GAME.md) · [SPEC.md](SPEC.md) · [PROJECT_STATUS.md](PROJECT_STATUS.md) | Design proposals and the December baseline audit. These predate the multiplayer game. |
 

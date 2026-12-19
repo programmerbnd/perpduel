@@ -30,7 +30,7 @@ export function PrelaunchPage() {
         <section className="hero">
           <div className="hero-top label" data-rv="">
             <span>BTC · Practice duel</span>
-            <span>Simulation</span>
+            <span>Paper only</span>
           </div>
           <div className="hero-body">
             <h1 data-rv="">
@@ -41,36 +41,36 @@ export function PrelaunchPage() {
             </figure>
             <div className="hero-side" data-rv="">
               <p className="caption">
-                Your rival takes the other side of a BTC trade. Pick Long or Short in the saloon and see who wins the round.
+                Take a seat at High Noon. Trade BTC against a saloon bot for 30 seconds on the same price chart.
               </p>
               <div className="hero-cta">
-                <a className="btn btn-accent btn-lg" href="/practice.html">
+                <a className="btn btn-accent btn-lg" href="/table/">
                   Play a practice duel
                 </a>
               </div>
             </div>
           </div>
           <div className="labels" data-rv="">
-            <span>Simulated prices · No real orders</span>
+            <span>Live BTC or simulated fallback · No real orders</span>
             <span>No wallet needed</span>
           </div>
         </section>
         <Chapter
           id="how"
           title={<>Saloon <em>rules</em></>}
-          caption="This is a solo preview. Your opponent is part of the recording."
+          caption="One table, one bot and $1,000 in paper equity each."
           left="Practice"
           right="BTC perpetual"
         >
           <ol className="irows">
-            <IndexRow n="01" title="Pick a side" tag="Long or Short">
-              Enter the saloon. Choose Long if you think BTC will rise or Short if you think it will fall.
+            <IndexRow n="01" title="Take your seat" tag="High Noon">
+              Choose Full Color or Black &amp; White, set your leverage and start the clock.
             </IndexRow>
-            <IndexRow n="02" title="Watch the draw" tag="Two possible paths">
-              Each round plays one of two price moves at random. The winning side finishes up 4.20% and the other loses 4.20%.
+            <IndexRow n="02" title="Trade the round" tag="30 seconds">
+              Go Long, Flat or Short. Both seats use the same Hyperliquid quotes, with a labelled simulation if the feed drops.
             </IndexRow>
             <IndexRow n="03" title="Run it back" tag="Rematch">
-              Jump straight to another choice. Practice results stay out of the rankings.
+              Trade at least once and avoid liquidation. Best net return wins at the bell. Rematch with fresh paper equity.
             </IndexRow>
           </ol>
         </Chapter>

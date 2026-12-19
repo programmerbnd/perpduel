@@ -33,7 +33,7 @@ try {
       if (location.pathname === '/practice.html') Math.random = () => dir ? 0.9 : 0.1;
     }, direction);
     await page.goto(origin + '/claim');
-    await page.locator('a[href="/practice.html"]').waitFor();
+    await page.locator('a[href="/table/"]').waitFor();
     await page.evaluate(() => document.fonts.ready);
     assert.doesNotMatch(await page.locator('body').innerText(), retired);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Landing overflow');
@@ -42,8 +42,8 @@ try {
       assert.equal(new URL(page.url()).hash, '#' + id);
       assert.equal(await page.locator('#' + id).count(), 1);
     }
-    await page.locator('a[href="/practice.html"]').click();
-    await page.waitForURL('**/practice.html');
+    // Preserve regression coverage of the archived, direct-link demo.
+    await page.goto(origin + '/practice.html');
     await page.locator('#mute').click();
     await page.locator('#play').click();
     for (const side of ['long', 'short']) {
