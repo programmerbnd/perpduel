@@ -1,4 +1,9 @@
 import { surface, finish } from './materials.js'
+import { buildBorough } from './borough.js'
+import { buildRange } from './range.js'
+import { buildNorth } from './north.js'
+import { buildRailway } from './railway.js'
+import { nightWatch } from './night.js'
 import * as T from 'three'
 
 // Mercy Switch • Boardwalks, a gaslit midway, and the last tram to Moonrise.
@@ -12,7 +17,8 @@ export function buildAvenue(scene) {
   let seed = 11706
   const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   const gray = (v) => Math.floor(v) * 65793
-  let X = 0,
+  let frontage = 1,
+    X = 0,
     Z = 0,
     Yaw = 0
   const place = (x, z, yaw = 0) => {
@@ -20,7 +26,10 @@ export function buildAvenue(scene) {
     Z = z
     Yaw = yaw
   }
-  const loc = (x, z) => [X + x * Math.cos(Yaw) + z * Math.sin(Yaw), Z - x * Math.sin(Yaw) + z * Math.cos(Yaw)]
+  const loc = (x, z) => [
+    X + x * frontage * Math.cos(Yaw) + z * Math.sin(Yaw),
+    Z - x * frontage * Math.sin(Yaw) + z * Math.cos(Yaw),
+  ]
   let facade = -1
   const lacquer = [0xd66042, 0x519e9d, 0x913f42, 0x6187a5, 0xad8c48, 0xa54f2b, 0x5c7780]
   const inks = ['#6a201d', '#163836', '#5e1624', '#152938', '#4d231d', '#653321', '#183245']
@@ -41,12 +50,13 @@ export function buildAvenue(scene) {
     const [px, pz] = loc(x, z)
     obj.position.set(px, y, pz)
     obj.rotation.set(0, Yaw, rot, 'YXZ')
-    obj.scale.set(w, h, d)
+    obj.scale.set(w * frontage, h, d)
     obj.updateMatrix()
     solids[+lit].push([obj.matrix.clone(), finishColor(v, lit, h, y, z)])
   }
   function block(x, z, w, d) {
     let [a, b] = loc(x, z)
+    w *= frontage
     if (Math.abs(Math.sin(Yaw)) > 0.5) [w, d] = [d, w]
     blocks.push([a - w / 2, b - d / 2, a + w / 2, b + d / 2])
   }
@@ -64,7 +74,10 @@ export function buildAvenue(scene) {
   }
   function plane(map, x, y, z, w, h, angle = 0, opts = {}) {
     const [px, pz] = loc(x, z)
-    const a = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, ...opts }))
+    const a = new T.Mesh(
+      new T.PlaneGeometry(angle === 0 ? w * frontage : w, h),
+      new T.MeshBasicMaterial({ map, ...opts }),
+    )
     a.position.set(px, y, pz)
     a.rotation.y = Yaw + angle
     scene.add(a)
@@ -129,6 +142,7 @@ export function buildAvenue(scene) {
     s.scale.set(size * 1.42, size * 1.42, 1)
     scene.add(s)
     lamps.push(s)
+    return s
   }
   function lamp(x, y, z) {
     box(x, y, z, 0.26, 0.42, 0.26, 250, true)
@@ -237,6 +251,39 @@ export function buildAvenue(scene) {
   road.position.y = -0.014
   road.receiveShadow = true
   scene.add(road)
+  // Rare wet patches collect in the compressed wagon ruts. A roughness map
+  // lets the actual moving lantern highlights catch on the damp stones.
+  const damp = paint(512, 1024, (g, w, h) => {
+    g.fillStyle = '#fff'
+    g.fillRect(0, 0, w, h)
+    for (const track of [-5, -4, -1, 1, 4, 5]) {
+      for (let j = 0; j < 20; j++) {
+        const u = ((track + 18) * w) / 36 + 4 * Math.sin(j + track),
+          v = (j * 73 + track * 247 + 3200) % h
+        for (let l = 0; l < 12; l++) {
+          g.fillStyle = 'rgba(0,0,0,.32)'
+          g.beginPath()
+          g.ellipse(u + Math.cos(l * 5) * 3, v + Math.sin(l * 8) * 13, 3 + 2 * Math.cos(l * j), 9, 0, 0, tau)
+          g.fill()
+        }
+      }
+    }
+  })
+  damp.colorSpace = T.NoColorSpace
+  damp.channel = 1
+  road.material.roughnessMap = damp
+  const shadeRoad = road.material.onBeforeCompile
+  road.material.onBeforeCompile = (shader) => {
+    shadeRoad(shader)
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <roughnessmap_fragment>',
+      `#include <roughnessmap_fragment>
+      float dampness = 1.0 - smoothstep(0.14, 0.72, roughnessFactor);
+      diffuseColor.rgb *= 1.0 - dampness * .43;
+      roughnessFactor = max(0.23, roughnessFactor);
+    `,
+    )
+  }
   const gravel = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshLambertMaterial(), 2700)
   for (let i = 0; i < 2700; i++) {
     const s = 0.012 + rnd() ** 4 * 0.084
@@ -282,25 +329,32 @@ export function buildAvenue(scene) {
   const sky = paint(2048, 1024, (g, w, h) => {
     let a = g.createLinearGradient(0, 0, 0, h * 0.55)
     a.addColorStop(0, '#02071b')
-    a.addColorStop(0.55, '#112843')
-    a.addColorStop(0.735, '#214774')
-    a.addColorStop(0.831, '#796285')
-    a.addColorStop(0.92, '#fc9f67')
+    a.addColorStop(0.55, '#0f2753')
+    a.addColorStop(0.735, '#204677')
+    a.addColorStop(0.831, '#76688a')
+    a.addColorStop(0.91, '#de8b63')
     a.addColorStop(1, '#563e57')
     g.fillStyle = a
     g.fillRect(0, 0, w, h)
-    for (let i = 0; i < 1850; i++) {
+    for (let i = 0; i < 3600; i++) {
       g.fillStyle = i % 5 ? '#fff7' : 'white'
       g.fillRect(rnd() * w, rnd() * h * 0.48, rnd() * 1.75, 1)
     }
     g.globalCompositeOperation = 'overlay'
-    g.drawImage(clouds, 0, h * 0.24, w, h * 0.26)
+    // Mirror the noise across the longitude seam instead of cutting the sky.
+    g.globalAlpha = 0.68
+    g.drawImage(clouds, 0, h * 0.24, w / 2, h * 0.26)
+    g.translate(w, 0)
+    g.scale(-1, 1)
+    g.drawImage(clouds, 0, h * 0.24, w / 2, h * 0.26)
   })
   const dome = new T.Mesh(
-    new T.SphereGeometry(115, 64, 32),
+    new T.SphereGeometry(300, 64, 32),
     new T.MeshBasicMaterial({ map: sky, side: T.BackSide, fog: false }),
   )
   scene.add(dome)
+  dome.material.depthWrite = false
+  dome.renderOrder = -10
   const moon = paint(512, 512, (g) => {
     g.beginPath()
     g.arc(256, 256, 248, 0, tau)
@@ -322,18 +376,15 @@ export function buildAvenue(scene) {
       g.stroke()
     }
   })
-  plane(moon, -9, 40, -65, 12.5, 12.5, 0, { transparent: true, fog: false, depthWrite: false }).renderOrder =
-    -2
-  glow(-9, 40, -65, 51)
-  for (let i = 0; i < 96; i++) {
-    const a = (i * tau) / 96,
-      r = 51 + rnd() * 18,
-      h = 4 + rnd() * 10
-    place(Math.sin(a) * r, Math.cos(a) * r, a)
-    box(0, h * 0.5, 0, 6, h, 5, 27 + rnd() * 27, true)
-    box(0.5, h, 0, 3, rnd() * 4, 4, 40, true)
-    if (i % 3 === 0) for (let j = 0; j < 4; j++) box(j - 1.5, 3, 2.54, 0.4, 0.8, 0.08, rnd() * 110 + 50, true)
-  }
+  // The moon follows the viewer like a distant object, even at the county edge.
+  const lunar = new T.Group()
+  const disk = plane(moon, -26, 93, -233, 32, 32, 0, { transparent: true, fog: false, depthWrite: false })
+  disk.lookAt(0, 0, 0)
+  disk.renderOrder = -2
+  const bloom = glow(-25.8, 92.4, -231, 123)
+  bloom.renderOrder = -3
+  lunar.add(disk, bloom)
+  scene.add(lunar)
 
   const barrelMat = finish('wood', 0.82)
   const iron = new T.MeshStandardMaterial({ color: 0x333333, roughness: 0.52, metalness: 0.48 })
@@ -427,15 +478,45 @@ export function buildAvenue(scene) {
       box(x, y + j * h * 0.54, z - 0.05, w + 0.55, 0.14, 0.44, 107)
     }
   }
+  const chimneys = []
   function venue(side, z, title, tag, shingle, index) {
     facade = index
+    frontage = side ? 0.77 : 1
     const end = !side,
       casino = index === 3
     place(side * 16, z, (-side * pi) / 2)
     const wall = [62, 94, 50, 34, 91, 65, 55][index],
       top = [7.5, 6.2, 8.4, 9.5, 7.2, 6.8, 8.3][index]
 
-    box(0, top / 2, -4, 19.85, top, 8, wall)
+    // Deep buildings with two-sided cornices and rear service doors, leaving
+    // carriage alleys between venues. The original entrances stay in place.
+    box(0, top / 2, -3.4, 19.85, top, 6.8, wall)
+    block(0, -3.17, 19.85, 7.34)
+    box(0, top + 0.1, -3.38, 20.25, 0.27, 7.22, 42)
+    box(0, top + 0.26, -3.38, 20.36, 0.09, 7.3, 104)
+    for (const k of [-1, 1]) {
+      box(k * 9.95, top * 0.5, -3.38, 0.1, top, 0.35, 122)
+      for (const pz of [-1.4, -5.3]) {
+        box(k * 9.96, 2.45, pz, 0.1, 1.94, 1.5, 33)
+        for (const u of [-1, 1])
+          for (const v of [-1, 1])
+            box(k * 10.02, 2.45 + u * 0.4, pz + v * 0.33, 0.053, 0.74, 0.56, index % 2 ? 152 : 111, true)
+      }
+      for (const j of [3.8, 7.6]) {
+        box(k * j, 2.17, -6.86, 2.32, 2.27, 0.13, 30)
+        for (const u of [-1, 1])
+          for (const v of [-1, 1])
+            box(k * j + u * 0.5, 2.17 + v * 0.49, -6.96, 0.9, 0.92, 0.08, j > 4 ? 72 : 136, true)
+      }
+      box(k * 0.77, 1.51, -6.89, 1.49, 3.02, 0.14, 53)
+      box(k * 0.82, 1.48, -7, 2.96, 0.13, 0.1, 103, false, k * 1.09)
+      for (let j = 0; j < 5; j++) box(k * (1.72 + j * 1.79), top / 2, -6.87, 0.18, top, 0.22, 76)
+    }
+    const flue = index % 2 ? -4.7 : 4.7
+    box(flue, top + 1, -4.8, 1.01, 2.3, 0.8, 57)
+    for (let j = 0; j < 3; j++) box(flue, top + 1.91 + j * 0.14, -4.8, 1.27, 0.11, 0.98, 97 - j * 17)
+    const [sx, sz] = loc(flue, -4.8)
+    chimneys.push([sx, top + 2.25, sz])
     for (let x of [-1, 1]) {
       const high = top + (index % 3 === 0 ? 2.1 : -1.5)
       const bx = 7.82 * x
@@ -553,6 +634,18 @@ export function buildAvenue(scene) {
     crate(-4.42, 1.57)
     wagonWheel(-4.42, 2.14)
     barrel(-6.94, 2.14)
+    // Slatted gallery rails and coloured tile caps on the taller balconies.
+    if ([0, 2, 3, 4].includes(index)) {
+      for (const k of [-1, 1]) {
+        for (let j = 0; j < 9; j++) box(k * (4.38 + j * 0.3), 4.01, 3.06, 0.08, 1.1, 0.08, 76)
+        box(k * 5.59, 4.61, 3.06, 2.62, 0.13, 0.21, 136)
+        for (const v of [4.42, 6.78]) {
+          box(k * v, 4.03, 3.05, 0.16, 1.27, 0.16, 89)
+          box(k * v, 4.73, 3.05, 0.29, 0.15, 0.28, 145)
+        }
+      }
+    }
+    frontage = 1
   }
   venue(-1, 20, 'BELL’S SALOON', '★   THE ORIGINAL   ★', 'BELL’S', 0)
   venue(1, 20, 'OUTFITTERS', 'HATS   •   COATS   •   PETS', 'TAILOR', 1)
@@ -585,22 +678,58 @@ export function buildAvenue(scene) {
       }
     }
   }
-  box(0, 4.32, 10, 7.6, 1.88, 0.21, 22)
-  sign('MERCY SWITCH', '★   MAIN STREET   ★', 0, 4.32, 10.116, 7.5, 1.81)
-  for (let k of [-1, 1]) box(k * 3.24, 5.48, 10, 0.05, 1.14, 0.054, 31)
-  for (let k of [-1, 1])
-    for (let z of [-34, 34]) {
-      box(11 * k, 2, z, 10, 4, 3, 47)
-      box(11 * k, 4.1, z, 10.24, 0.23, 3.16, 94)
-      for (let j = 0; j < 5; j++)
-        box(k * (6 + j), 2.21, z - Math.sign(z) * 1.53, 0.5, 0.95, 0.1, 90 + rnd() * 100, true)
-      block(k * 11, z, 10, 3)
+  box(0, 4.62, 10, 7.6, 1.88, 0.21, 22)
+  sign('MERCY SWITCH', '★   MAIN STREET   ★', 0, 4.62, 10.116, 7.5, 1.81)
+  for (let k of [-1, 1]) box(k * 3.24, 5.76, 10, 0.05, 0.64, 0.054, 31)
+  // Road signs mark the open routes that replaced the old scenery walls.
+  for (const side of [-1, 1]) {
+    place(side * 5.6, 32, pi)
+    box(0, 1.68, 0, 0.14, 3.38, 0.14, 53)
+    block(0, 0, 0.17, 0.17)
+    box(0, 2.79, 0.13, 3.08, 0.64, 0.14, 42)
+    sign('SOUTH STATION', null, 0, 2.79, 0.21, 3, 0.59)
+    lamp(0, 3.62, 0)
+  }
+  // Hang the wayfinding signs across the side alleys, clear of the main marquees.
+  for (const side of [-1, 1]) {
+    for (const z of [-10, 10]) {
+      place(side * 16.8, z, (-side * pi) / 2)
+      box(0, 4.37, 0, 5.3, 0.16, 0.19, 53)
+      for (const k of [-1, 1]) box(k * 1.14, 4.05, 0, 0.06, 0.67, 0.08, 32)
+      box(0, 3.64, 0, 3.53, 0.84, 0.09, 49)
+      for (const f of [0, pi])
+        sign(side < 0 ? 'SPUR RANGE' : 'LANTERN ROW', null, 0, 3.64, f ? -0.07 : 0.07, 3.4, 0.74, f)
     }
-  box(0, 3, 37, 12, 6, 3, 38)
-  box(0, 6, 37, 12.5, 0.24, 3.9, 81)
-  sign('PERPDUEL', 'MERCY SWITCH   •   RAIL DEPOT', 0, 4, 35.41, 9, 2, pi)
-  for (let j = -4; j <= 4; j++) box(j, 1.46, 35.4, 0.8, 2, 0.14, j % 3 === 0 ? 29 : 131, true)
+  }
+  place(0, 0)
 
+  // Freight waiting on the late train and benches along the platform.
+  for (const px of [-19, -13, -7, -1, 5]) {
+    place(px, 64.35)
+    for (const leg of [-1, 1]) {
+      box(1.09 * leg, 0.38, 0, 0.15, 0.65, 0.62, 49)
+      box(1.09 * leg, 0.83, -0.28, 0.12, 1.15, 0.13, 69)
+    }
+    for (let i = 0; i < 4; i++) box(0, 0.69, i * 0.16 - 0.21, 2.67, 0.085, 0.144, 91 + i * 6)
+    for (let i = 0; i < 3; i++) box(0, 0.89 + i * 0.18, -0.28, 2.67, 0.155, 0.07, 86 + i * 12)
+    block(0, 0, 2.65, 0.68)
+  }
+  for (const [x, z] of [
+    [-16, 68],
+    [20, 68],
+    [-34, 68],
+    [13, 54],
+    [-12, 52],
+    [8, -53],
+  ]) {
+    place(x, z, pi)
+    crate(0, 0)
+    crate(1.08, 0)
+    barrel(-1.06, 0)
+    box(0.55, 1.31, 0, 0.98, 0.85, 0.91, 82)
+    for (const k of [-1, 1]) box(0.55 + 0.38 * k, 1.31, 0, 0.1, 0.9, 0.98, 131)
+  }
+  place(0, 0)
   const casks = new T.InstancedMesh(drum, barrelMat, vessels.length)
   vessels.forEach(([u, v], i) => {
     casks.setMatrixAt(i, new T.Matrix4().makeTranslation(u, 0.04, v))
@@ -633,7 +762,18 @@ export function buildAvenue(scene) {
   )
   flecks.frustumCulled = false
   scene.add(flecks)
-  function update(t) {
+  const range = buildRange(scene, blocks)
+  const borough = buildBorough(scene, blocks)
+  buildRailway(scene, blocks, chimneys)
+  const north = buildNorth(scene, blocks)
+  const watch = nightWatch(scene, chimneys, lamps)
+  function update(t, x = 0, z = 26) {
+    dome.position.set(x, 0, z)
+    lunar.position.copy(dome.position)
+    range(t, x, z)
+    borough(t, x, z)
+    watch(t, x, z)
+    north(t, x, z)
     for (let i = 0; i < lamps.length; i++)
       lamps[i].material.opacity = 0.51 + 0.063 * Math.sin(t * 4.6 + i * 1.7)
     for (let i = 0; i < 190; i++) {

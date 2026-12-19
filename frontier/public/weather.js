@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { plotCounty } from './county.js'
 function sprite(text, x, y, z, scale, scene) {
   const c = document.createElement('canvas')
   c.width = 512
@@ -79,7 +80,7 @@ export function mapDraw(canvas, x, z, yaw, floor, all, id, stops, levels, target
   g.fillStyle = '#101010df'
   g.fillRect(0, 0, 336, 202)
   g.translate(168, 101)
-  let k = floor === 3 ? 2.65 : floor ? 6.95 : 5.93
+  const k = floor === 3 ? 3.2 : floor ? 6.95 : 5.93
   g.scale(k, k)
   g.strokeStyle = '#e4e4dd'
   g.lineWidth = 0.18
@@ -87,9 +88,9 @@ export function mapDraw(canvas, x, z, yaw, floor, all, id, stops, levels, target
   if (!floor) {
     g.fillRect(-27, -11, 54, 22)
     g.fillRect(-11, -13, 22, 26)
-  } else if (floor === 3) g.fillRect(-16, -35, 32, 70)
+  } else if (floor === 3) plotCounty(g, x, z)
   else g.fillRect(-15, -13, 30, 26)
-  g.fillStyle = '#161616'
+  g.fillStyle = floor === 3 ? '#110e17' : '#161616'
   for (const [a, b, c, d] of blocks) g.fillRect(a, b, c - a, d - b)
   stops.forEach(([a, b], i) => {
     if (levels[i] !== floor) return
@@ -100,7 +101,7 @@ export function mapDraw(canvas, x, z, yaw, floor, all, id, stops, levels, target
       g.stroke()
     }
     g.fillStyle = i === target ? 'white' : '#b1b1b1'
-    g.font = 'bold 2.8px monospace'
+    g.font = floor === 3 ? 'bold 4.5px monospace' : 'bold 2.8px monospace'
     g.textAlign = 'center'
     g.fillText(i >= 16 ? (i >= 19 && i <= 25 ? '◆' : '•') : i < 8 ? i + 1 : '•', a, b + 0.87)
   })

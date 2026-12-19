@@ -949,9 +949,9 @@ function dispatch(ws, m) {
     }
     case 'move': {
       if (!Number.isFinite(m.x) || !Number.isFinite(m.z)) return
-      s.x = clamp(m.x, 27)
+      s.x = clamp(m.x, s.floor === 3 ? 90 : 27)
       s.y = clamp(m.y, 1.4, 0)
-      s.z = clamp(m.z, s.floor === 3 ? 36 : 13)
+      s.z = clamp(m.z, s.floor === 3 ? 90 : 13)
       s.a = Number.isFinite(m.a) ? m.a % (Math.PI * 2) : 0
       s.run = !!m.run
       s.riding = s.floor === 3 && !!m.riding

@@ -30,6 +30,19 @@ You arrive facing Moonrise. Press **R** to call a horse and **V** for a third-pe
 
 Moonrise is straight ahead at the end of the road.
 
+### Beyond Main Street
+
+The town and surrounding country share one outdoor map. Press **L** outside and select a stagecoach stop to meet a friend, or ride through the cross streets under the hanging signs. The compass map follows your position. The original seven doors still lead to their own floors.
+
+| Stop | What to look for |
+| --- | --- |
+| Spur Livery | Follow the west road to the red barn, wind pump and farms. Watch for the mounted courier. |
+| Lantern Row | Go east for the hotel, clock depot, print works and telegraph office. Look for messages on the back walls. |
+| North Cut | Follow the lanterns to the campfire, tents and ore hoist north of Moonrise. |
+| South Station | Walk the platform beside engine No. 7. The train stays at the station. |
+
+The new buildings are places to explore. They have no purchase screens or extra trading tables. The roaming townsfolk are local scenery. Only connected players count toward lobby occupancy.
+
 ### Pick your perpetual
 
 At a trading table, the first seated player opens the symbol button at the upper left and selects a shared coin. The picker lists available markets with their current midpoints, 24-hour change and volume. Changing the coin resets everyone’s ready state. All trading is on paper. PDX is a separate local market for practice.
@@ -142,6 +155,7 @@ The server shares one read-only [Hyperliquid mainnet WebSocket](https://hyperliq
 
 - public/market.js places desks and seated traders. public/exchange.js renders the candle chart. public/desks.js builds seat displays. public/orderkeys.js handles physical trading keys. public/tradebar.js provides controls and standings.
 - public/avenue.js, public/houses.js and public/casino.js build the district. jack.mjs and midway.mjs run casino games and Showdown on the server.
+- public/county.js defines outdoor travel and the map. public/range.js builds terrain and vegetation. public/borough.js, public/railway.js and public/north.js place buildings and landmarks. public/night.js controls nearby light sources, smoke and shadows. public/townsfolk.js runs the pedestrian and mounted routes.
 - server.mjs owns rooms, player identity, invitations, price ticks, trades and results. party.mjs owns cup scoring, turns, shuffled decks and private guesses.
 - clans.mjs handles clan membership and leadership. public/undertow.js and public/rooftop.js build the additional floors. public/companions.js handles pets.
 - public/world.js builds the three parlors. public/actors.js supplies the wardrobe, animation and hands. public/main.js ties together simulation, controls and networking.

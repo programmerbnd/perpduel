@@ -294,6 +294,7 @@ function mug(b) {
   b(chalk, -0.071, 0.134, -0.139, 0.057, 0.126, 0.038)
   b(chalk, -0.14, 0.122, 0.04, 0.041, 0.098, 0.07)
 }
+let actorSerial = 0
 export function makeActor(style = 0, look = {}) {
   const i = skin(style),
     [hat, band, coat, trim, scarf, pants] = looks[i]
@@ -314,7 +315,10 @@ export function makeActor(style = 0, look = {}) {
     body = group(hips),
     head = group(body, 0, 0.81)
   const legs = [],
-    arms = []
+    knees = [],
+    boots = [],
+    arms = [],
+    elbows = []
   mesh(body, 'coat' + i, (b) => {
     b(coat, 0, 0.29, 0, 0.611, 0.54, 0.437)
     b(soot, 0, 0.016, 0, 0.605, 0.119, 0.449)
@@ -423,33 +427,49 @@ export function makeActor(style = 0, look = {}) {
   for (const s of S) {
     const leg = group(hips, s * 0.161, 0, 0)
     legs.push(leg)
-    mesh(leg, 'leg' + i, (b) => {
-      b(pants, 0, -0.205, 0, 0.253, 0.474, 0.316)
-      b(soot, 0, -0.43, 0, 0.257, 0.245, 0.329)
-      b(band, 0, -0.345, 0, 0.278, 0.056, 0.347)
-      b(soot, 0, -0.529, -0.047, 0.27, 0.123, 0.452)
-      b(night, 0, -0.593, -0.045, 0.282, 0.054, 0.464)
-      b(0x777574, 0, -0.466, 0.197, 0.054, 0.082, 0.09)
-      b(pewter, 0, -0.481, 0.25, 0.078, 0.074, 0.04)
+    const knee = group(leg, 0, -0.25),
+      boot = group(knee, 0, -0.25)
+    knees.push(knee)
+    boots.push(boot)
+    mesh(leg, 'thigh' + i, (b) => {
+      b(pants, 0, -0.126, 0, 0.253, 0.311, 0.296)
+      b(trim, 0, -0.13, 0, 0.256, 0.256, 0.026)
+    })
+    mesh(knee, 'shin' + i, (b) => {
+      b(pants, 0, -0.027, 0, 0.248, 0.166, 0.292)
+      b(soot, 0, -0.162, 0, 0.257, 0.195, 0.31)
+      b(band, 0, -0.095, 0, 0.278, 0.056, 0.331)
+    })
+    mesh(boot, 'boot', (b) => {
+      b(soot, 0, -0.019, -0.047, 0.27, 0.143, 0.452)
+      b(night, 0, -0.093, -0.045, 0.282, 0.054, 0.464)
+      b(0x777574, 0, 0.034, 0.197, 0.054, 0.082, 0.09)
+      b(pewter, 0, 0.019, 0.25, 0.078, 0.074, 0.04)
     })
     const arm = group(body, s * 0.406, 0.56, 0)
     arms.push(arm)
     mesh(arm, 'arm' + i, (b) => {
       b(coat, 0, -0.121, 0, 0.194, 0.337, 0.284)
       b(trim, 0, -0.201, 0, 0.198, 0.06, 0.294)
-      b(pants, 0, -0.329, 0, 0.174, 0.17, 0.252)
-      b(scarf, 0, -0.418, 0, 0.208, 0.075, 0.262)
-      b(soot, 0, -0.534, -0.009, 0.19, 0.165, 0.232)
-      b(coal, 0, -0.51, -0.129, 0.117, 0.09, 0.055)
+    })
+    const elbow = group(arm, 0, -0.274)
+    elbows.push(elbow)
+    mesh(elbow, 'glove' + i, (b) => {
+      b(pants, 0, -0.055, 0, 0.174, 0.17, 0.252)
+      b(scarf, 0, -0.144, 0, 0.208, 0.075, 0.262)
+      b(soot, 0, -0.26, -0.009, 0.19, 0.165, 0.232)
+      b(coal, 0, -0.236, -0.129, 0.117, 0.09, 0.055)
     })
   }
   const tankard = mesh(body, 'tankard', mug)
+  const offset = (actorSerial++ * 2.39996) % 17
+  let box
   let prev = null,
-    p = 0,
+    p = offset,
     k = 0,
     blink = 0,
     sipTime = 0
-  const w = { wave: 0, dance: 0, cheer: 0, sit: 0, drink: 0 }
+  const w = { wave: 0, dance: 0, cheer: 0, sit: 0, drink: 0, ride: 0, carry: 0 }
   function update(t, speed = 0, emote = '', speaking = false) {
     const dt = prev === null ? 0 : Math.max(0, Math.min(t - prev, 0.15))
     const lerp = prev === null ? 1 : 1 - Math.exp(-dt * 16)
@@ -460,52 +480,106 @@ export function makeActor(style = 0, look = {}) {
       w.drink *
       (0.5 - 0.5 * Math.cos(Math.min(1, sipTime * 1.55) * Math.PI)) *
       (0.94 + 0.06 * Math.cos(sipTime * 5))
-    k += (lim(speed) * (1 - w.sit) - k) * lerp
-    p += dt * (6 + 5 * k)
-    blink = (t + 0.47 * i) % 3.81
-    const stride = Math.sin(p) * k,
+    const seated = lim(w.sit + w.ride)
+    k += (lim(speed) * (1 - seated) - k) * lerp
+    p += dt * (4.4 + 7.8 * k)
+    const idle = t + offset,
+      breath = Math.sin(idle * 2.12),
+      glance = Math.sin(idle * 0.89) * Math.max(0, Math.sin(idle * 0.52)) ** 2,
+      swing = Math.cos(p),
+      stride = Math.sin(p) * Math.sqrt(k),
+      reach = 0.294 * stride,
+      standing = (1 - k) * (1 - seated),
       dance = w.dance,
       cheer = w.cheer,
       beat = Math.sin(t * 8),
       bob = Math.abs(beat)
-    hips.position.y =
-      0.62 + 0.046 * Math.abs(stride) + dance * bob * 0.083 + cheer * bob * 0.155 - 0.119 * w.sit
-    hips.position.x = dance * 0.098 * beat
+    blink = idle % (3.4 + 0.11 * i)
+    // Drop the pelvis at heel strike. The supporting boot stays flat while
+    // the opposite knee folds and its toe clears the ground.
+    const drop = Math.sqrt(0.25 - reach * reach)
+    hips.position.y = 0.12 + drop + dance * bob * 0.083 + cheer * bob * 0.155 + w.sit * 0.034 - w.ride * 0.026
+    hips.position.x = dance * 0.098 * beat - 0.031 * swing * k + 0.018 * standing * Math.sin(idle)
+    hips.rotation.y = -0.09 * stride
+    body.position.y = 0.009 * breath * (1 - k)
     body.rotation.set(
-      -0.108 * k + 0.028 * Math.cos(t * 2) + 0.09 * w.sit,
-      0.115 * stride + 0.28 * dance * beat,
-      0.134 * dance * beat,
+      -0.13 * k + 0.019 * breath - 0.115 * seated - 0.033 * w.sit * Math.sin(idle * 1.6),
+      0.215 * stride + 0.28 * dance * beat + 0.073 * glance,
+      0.134 * dance * beat + 0.045 * swing * k - 0.024 * standing * Math.sin(idle),
     )
     head.rotation.set(
-      -0.19 * sip +
-        0.053 * Math.sin(t * 3.11) +
+      0.19 * sip -
+        0.128 * w.sit +
+        0.085 * k +
+        0.034 * Math.sin(idle * 3.11) +
         0.136 * bob * (dance + cheer) +
         0.046 * Math.sin(t * 17) * Number(!!speaking),
-      0.069 * Math.sin(t * 1.48),
-      -0.108 * w.wave,
+      0.066 * Math.sin(idle * 1.48) + (0.32 - 0.19 * k) * glance - 0.103 * stride,
+      -0.108 * w.wave - 0.032 * swing * k,
     )
-    brim.rotation.x = 0.038 + 0.025 * Math.cos(t * 4) + 0.046 * stride
-    eyes.scale.y = blink > 3.688 ? 0.1 : 1
+    brim.rotation.x = 0.026 + 0.017 * Math.cos(idle * 4) + 0.039 * k * Math.sin(2 * p - 0.38)
+    eyes.scale.y = 0.06 + 0.94 * lim(Math.abs(blink - 1) / 0.087)
     mouth.visible = !!speaking
     mouth.scale.y = 0.34 + 0.88 * Math.abs(Math.sin(t * 16))
     for (let j = 0; j < 2; j++) {
       const s = j * 2 - 1,
         step = s * stride
-      legs[j].rotation.x = step * 0.67 + w.sit * 1.49 + 0.26 * s * dance * beat
-      legs[j].position.y = 0.063 * Math.max(0, Math.cos(p) * s) * k
-      legs[j].rotation.z = 0.07 * s * (dance + w.sit)
+      const lift = Math.max(0, swing * s) ** 2 * k,
+        down = drop - 0.132 * lift,
+        bend = Math.acos(lim(2 * Math.hypot(down, reach))),
+        thigh = Math.atan2(s * reach, down) + bend
+      legs[j].position.x = s * (0.161 + w.ride * 0.098)
+      legs[j].position.z = -0.094 * w.sit
+      legs[j].rotation.set(
+        thigh + w.sit * 1.49 + w.ride * 0.88 + 0.26 * s * dance * beat,
+        0,
+        s * (0.07 * (dance + w.sit) + 0.82 * w.ride),
+        'ZXY',
+      )
+      knees[j].rotation.x = -2 * bend - 1.38 * w.sit - 0.99 * w.ride
+      knees[j].rotation.z = -s * 0.72 * w.ride
+      boots[j].rotation.x = 2 * bend - thigh - 0.21 * lift - 0.11 * w.sit + 0.19 * w.ride
       const wave = j ? w.wave : 0
+      const reachOut = lim(seated + w.carry)
+      elbows[j].rotation.x =
+        (0.22 + 0.51 * k + 0.1 * breath) * (1 - reachOut) * (1 - w.drink) +
+        0.97 * w.sit +
+        0.7 * w.ride +
+        1.21 * w.carry
       arms[j].rotation.set(
-        -step * 0.65 + 0.15 + w.sit * 0.92 + wave * 0.22 + dance * (0.62 + beat * s * 0.59) + cheer * 0.38,
+        (-step * 0.68 - 0.05 - 0.22 * k) * (1 - reachOut) +
+          w.sit * (0.56 + s * 0.037 * breath) +
+          0.61 * w.ride +
+          0.34 * w.carry +
+          wave * 0.22 +
+          dance * (0.62 + beat * s * 0.59) +
+          cheer * 0.38,
         0,
         s *
-          (0.092 +
-            0.03 * Math.sin(t * 2.1) +
+          (0.092 -
+            0.23 * w.carry -
+            0.28 * w.ride +
+            0.03 * breath +
             wave * (2.35 + 0.44 * Math.sin(t * 10)) +
             cheer * (2.51 + 0.15 * beat) +
             dance * (1.42 + 0.71 * s * beat)),
       )
     }
+    if (w.carry > 0.01 && !box) {
+      box = mesh(body, 'freight', (b) => {
+        b(0x91512d, 0, 0, 0, 0.69, 0.43, 0.41)
+        for (const s of S) {
+          b(0xe4aa64, 0, s * 0.184, 0, 0.735, 0.072, 0.46)
+          b(0xbf8147, s * 0.308, 0, -0.21, 0.08, 0.334, 0.044)
+          b(coal, s * 0.305, 0.18, -0.234, 0.03, 0.03, 0.01)
+        }
+        b(0xe4aa64, 0, 0, -0.211, 0.58, 0.066, 0.042, 0, 0, 0.46)
+        b(ivory, -0.143, 0.073, -0.218, 0.15, 0.09, 0.02)
+      })
+      box.position.set(0, 0.357, -0.531)
+      box.castShadow = false
+    }
+    if (box) box.visible = w.carry > 0.01
     tankard.visible = w.drink > 0.01
     if (tankard.visible) {
       const arm = arms[1]

@@ -130,3 +130,30 @@
     max-width: 88vw;
   }
 }
+
+/* Destination board in the existing town guide. */
+#panel.travel .trail-guide {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ac8459;
+}
+#panel.travel .trail-guide h3 {
+  flex: 0 0 100%;
+  margin: 0 0 4px;
+  color: var(--gilt);
+  font: 18px Rye;
+}
+#panel.travel .trail-guide button {
+  flex: 1 1 auto;
+  font: 12px IBM;
+  padding: 8px 9px;
+  color: var(--moon);
+  background: #281e18;
+  border: 1px solid #856448;
+}
+#panel.travel .trail-guide button:is(:hover, :focus-visible) {
+  background: #604228;
+}

@@ -66,6 +66,14 @@ Everyone starts each round with **$1,000 in paper equity**. Open a position, set
 
 ## Around town
 
+The road now runs past the last storefront. Ride out between the buildings or press <kbd>L</kbd> outdoors to choose a stagecoach stop. The expanded county spans 180 × 180 metres, with twenty new walk-in buildings. Look for the telegram about the bay mare and the clock stuck at ten to two.
+
+| Lantern Row | Spur Range |
+| :--- | :--- |
+| [![Looking past the Lantern Hotel toward the clock tower](docs/screenshots/lantern-row.jpg)](docs/screenshots/lantern-row.jpg) | [![Saddled horses outside the red livery](docs/screenshots/spur-livery.jpg)](docs/screenshots/spur-livery.jpg) |
+| **North Cut** | **South Station** |
+| [![Prospectors' camp, fire and ore hoist under moonlight](docs/screenshots/north-cut.jpg)](docs/screenshots/north-cut.jpg) | [![No. 7 steaming alongside the night platform](docs/screenshots/south-station.jpg)](docs/screenshots/south-station.jpg) |
+
 Mercy Switch stays up all night. Call your horse with <kbd>R</kbd>, switch to third person with <kbd>V</kbd> or open the town guide with <kbd>L</kbd>. Choose **Black & white** on the title screen or under **Menu → Settings**. Color is the default, and your browser remembers your choice.
 
 | Color | Black & White |

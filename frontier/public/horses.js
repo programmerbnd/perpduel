@@ -369,24 +369,44 @@ export function mount(tone = 1) {
     tail = part('tail'),
     offset = serial++ * 3.17
   function pose(t, speed) {
+    speed = T.MathUtils.clamp(speed, 0, 1)
     const idle = t + offset,
-      phase = t * 8
+      phase = t * 8,
+      rest = 1 - speed,
+      scan = Math.max(0, sin(0.47 * idle)) ** 6,
+      flick = Math.max(0, cos(0.91 * idle)) ** 12
     trunk.position.y = 0.065 * speed * Math.abs(sin(phase))
+    trunk.rotation.x = 0.026 * sin(phase * 2 - 0.35) * speed
+    trunk.rotation.z = 0.011 * cos(phase) * speed
     neck.rotation.x =
-      0.039 * sin(idle * 1.7) +
-      0.069 * speed * sin(phase) -
-      0.29 * Math.pow(Math.max(0, sin(0.62 * idle)), 8) * (1 - speed)
-    neck.rotation.y = 0.1 * sin(idle * 0.75) * (1 - speed)
+      0.028 * sin(idle * 1.7) +
+      0.062 * speed * sin(2 * phase - 0.8) -
+      0.39 * scan * rest +
+      0.054 * flick * rest * sin(12 * idle)
+    neck.rotation.y = (0.092 * sin(idle * 0.75) + 0.125 * scan) * rest
+    neck.rotation.z = rest * (0.04 * sin(idle * 0.82) + 0.068 * flick * sin(13 * idle))
     trunk.scale.x = 1 + 0.009 * sin(2.16 * idle)
     tail.rotation.z = 0.126 * sin(idle * 2.8) + 0.236 * sin(idle * 5.2) * Math.pow(Math.max(0, sin(idle)), 6)
-    tail.rotation.x = 0.243 * speed + 0.045 * sin(idle * 3.2)
+    tail.rotation.x = -0.293 * speed + 0.045 * sin(idle * 3.2) - 0.12 * flick
     for (let i = 0; i < 4; i++) {
-      const p = phase + (i === 1 || i === 2 ? PI : 0)
-      const bend = Math.max(0, sin(p)) * speed * (i > 1 ? 0.56 : -0.83)
-      legs[i].rotation.x = cos(p) * 0.51 * speed - bend * 0.54
+      // Diagonal trot. Fore knees tuck back, rear hocks fold forward.
+      // Lift during the forward swing, with the hind pair trailing slightly.
+      const p = phase + (i === 1 || i === 2 ? PI : 0) - (i > 1 ? 0.12 : 0)
+      const lift = Math.max(0, cos(p))
+      const bend = lift * speed * (i > 1 ? 0.71 : -0.91)
+      legs[i].rotation.x = sin(p) * 0.47 * speed - bend * 0.46
       knees[i].rotation.x = bend
+      // Extend the supporting leg to meet the road as the saddle rises.
+      const stance = 1 - lift
+      legs[i].scale.y = 1 + stance * (0.055 * speed * Math.abs(sin(phase)) + 0.107 * (speed * sin(p)) ** 2)
     }
   }
   pose(0, 0)
-  return { root, pose }
+  return {
+    root,
+    pose,
+    get bounce() {
+      return trunk.position.y
+    },
+  }
 }

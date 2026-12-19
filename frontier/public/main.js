@@ -26,6 +26,8 @@ function deskMotion(t, dt) {
   }
 }
 import { buildAvenue } from './avenue.js'
+import { buildTownsfolk } from './townsfolk.js'
+import { roadName, trailGuide, streetLimit } from './county.js'
 import { buildFelt } from './felt.js'
 import { mount } from './horses.js'
 import { controls, chairPose } from './seat.js'
@@ -109,7 +111,6 @@ function ride() {
 }
 const targets = [0, 6, 7, 22, 26, 29, 31, 32]
 const doors = [0, 6, 5, 4, 7, 1, 2]
-const folks = []
 import { pets, makePet } from './companions.js'
 import * as T from 'three'
 import { campaign, settings, tableFloor, lift, floors } from './frontier.js'
@@ -264,26 +265,27 @@ function switchFloor(n, announce = true, arrived = null) {
     const area = new T.Scene()
     area.background = new T.Color(0x101011)
     if (n >= 3) {
-      const sun = new T.DirectionalLight(n === 3 ? 0xaccdff : 0xffdda4, n === 3 ? 1.5 : 1.25)
+      const sun = new T.DirectionalLight(n === 3 ? 0xb6d5ff : 0xffdda4, n === 3 ? 1.54 : 1.25)
       sun.position.set(-9, 16, 7)
       if (n === 3) {
-        sun.position.set(-14, 43, -32)
+        sun.position.set(-16, 43, -35)
+        area.add(sun.target)
         sun.castShadow = true
-        Object.assign(sun.shadow.camera, { left: -22, right: 22, bottom: -35, top: 35, near: 0.5, far: 115 })
+        Object.assign(sun.shadow.camera, { left: -30, right: 30, bottom: -30, top: 30, near: 0.5, far: 115 })
         sun.shadow.camera.updateProjectionMatrix()
-        sun.shadow.mapSize.set(1536, 1536)
+        sun.shadow.mapSize.set(2048, 2048)
         sun.shadow.bias = -0.00035
         sun.shadow.normalBias = 0.045
       }
       area.add(
         new T.HemisphereLight(
-          n === 3 ? 0xabcfff : 0xffdfc5,
-          n === 3 ? 0x725255 : 0x7c7181,
+          n === 3 ? 0x97beff : 0xffdfc5,
+          n === 3 ? 0x956555 : 0x7c7181,
           n === 3 ? 1.28 : 1.65,
         ),
         sun,
       )
-      area.fog = new T.FogExp2(n === 3 ? 0x202f53 : 0x221727, n === 3 ? 0.011 : 0.024)
+      area.fog = new T.FogExp2(n === 3 ? 0x344471 : 0x221727, n === 3 ? 0.0071 : 0.024)
     }
     const model = [
       null,
@@ -304,6 +306,8 @@ function switchFloor(n, announce = true, arrived = null) {
       }
       addProps(area, n, model.blocks)
       for (const [px, pz, tone, dir] of [
+        [-48.0, 3.08, 1.04, -1.26],
+        [-47.5, -3.4, 0.87, 1.6],
         [-8, 10, 0.81, 0],
         [8.1, 10, 1.16, Math.PI],
         [8, -10, 0.66, 0],
@@ -314,9 +318,11 @@ function switchFloor(n, announce = true, arrived = null) {
         h.root.rotation.y = dir + 0.08
         area.add(h.root)
         ponies.push(h)
-        model.blocks.push([px - 0.5, pz - 1.52, px + 0.5, pz + 1.52])
-        spill(area, px, 0.075, pz, 2.2, 4.3, 0.85, true)
+        const [hw, hd] = Math.abs(Math.sin(dir)) > 0.5 ? [1.52, 0.5] : [0.5, 1.52]
+        model.blocks.push([px - hw, pz - hd, px + hw, pz + hd])
+        spill(area, px, 0.075, pz, hw * 2 + 1.2, hd * 2 + 1.2, 0.85, true)
       }
+      model.townsfolk = buildTownsfolk(area, model.blocks)
     }
     if (n === 4) {
       felt = buildFelt(area, sound)
@@ -337,7 +343,6 @@ function switchFloor(n, announce = true, arrived = null) {
       npc(4.3, -4, 2, 2, 'wave')
     }
     if (n === 3) {
-      for (let i = 0; i < 7; i++) folks.push(npc(0, 0, 0, i % 6))
       for (const [a, b, r] of [
         [-4, 8, -1.6],
         [-2.6, 8, 1.6],
@@ -457,7 +462,7 @@ document.addEventListener('pointerdown', (e) => {
 })
 window.introStage?.('Lighting the street…', 22)
 let scene = new T.Scene(),
-  cam = new T.PerspectiveCamera(cfg.fov, innerWidth / innerHeight, 0.045, 160)
+  cam = new T.PerspectiveCamera(cfg.fov, innerWidth / innerHeight, 0.045, 340)
 scene.background = new T.Color(0x171717)
 const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
 gl.shadowMap.enabled = cfg.quality >= 1 && !matchMedia('(pointer:coarse)').matches
@@ -811,8 +816,9 @@ on('jump', leap)
 function blocked(x, z) {
   let r = 0.33
   return (
-    Math.abs(z) > (floor === 3 ? 34.4 : floor >= 4 ? 10.6 : 12.57) ||
-    Math.abs(x) > (floor === 3 ? 15.25 : floor >= 5 ? 9.4 : floor === 4 ? 13.6 : floor ? 14.5 : 26.54) ||
+    Math.abs(z) > (floor === 3 ? streetLimit : floor >= 4 ? 10.6 : 12.57) ||
+    Math.abs(x) >
+      (floor === 3 ? streetLimit : floor >= 5 ? 9.4 : floor === 4 ? 13.6 : floor ? 14.5 : 26.54) ||
     (!floor && Math.abs(x) > 10.65 && Math.abs(z) > 10.5) ||
     world.blocks.some(([a, b, c, d]) => x > a - r && x < c + r && z > b - r && z < d + r)
   )
@@ -844,7 +850,7 @@ function motion(t, dt) {
   cam.rotation.set(pitch, aim, 0, 'YXZ')
   if (avatar.root.parent !== scene) scene.add(avatar.root)
   avatar.root.visible = false
-  const liftY = riding ? 1.09 + 0.065 * moving * Math.abs(Math.sin(t * 8)) : 0
+  let liftY = 0
   if (riding) {
     if (!steed) {
       steed = world.mount()
@@ -854,6 +860,7 @@ function motion(t, dt) {
     steed.root.position.set(x, jump, z)
     steed.root.rotation.y = aim
     steed.pose(t, moving)
+    liftY = 1.09 + steed.bounce
     cam.position.y += liftY
   } else if (steed) steed.root.visible = false
   if (third && seat < 0) {
@@ -866,7 +873,7 @@ function motion(t, dt) {
       avatar.root.visible = true
       avatar.root.position.set(x, jump + liftY, z)
       avatar.root.rotation.y = aim
-      avatar.update(t, riding ? 0 : moving, riding ? 'sit' : t < performanceUntil ? perform : '', false)
+      avatar.update(t, riding ? 0 : moving, riding ? 'ride' : t < performanceUntil ? perform : '', false)
       cam.position.set(x + gap * Math.sin(aim), jump + liftY + 1.8 + gap * 0.32, z + gap * Math.cos(aim))
       cam.rotation.set(pitch - (riding ? 0.31 : 0.24), aim, 0, 'YXZ')
     }
@@ -947,15 +954,18 @@ function nearby() {
   $('radar').hidden = !cfg.map || seat >= 0
   if (cfg.map && seat < 0)
     mapDraw($('radar'), x, z, aim, floor, people, me, tablesAt, levels, goal, world.blocks)
-  $('where').textContent = floor
-    ? floors[floor].name
-    : x < -11
-      ? 'West parlor'
-      : x > 11
-        ? 'East parlor'
-        : 'The Saloon'
+  $('where').textContent =
+    floor === 3
+      ? roadName(x, z)
+      : floor
+        ? floors[floor].name
+        : x < -11
+          ? 'West parlor'
+          : x > 11
+            ? 'East parlor'
+            : 'The Saloon'
   $('tracker').textContent =
-    seat >= 0 || goal === focus
+    seat >= 0 || goal === focus || (floor === 3 && goal === targets[3] && roadName(x, z) !== floors[3].name)
       ? ''
       : '↑↗→↘↓↙←↖'[((Math.round((ang * 4) / Math.PI) % 8) + 8) % 8] +
         '  ' +
@@ -1046,9 +1056,18 @@ function animate(now) {
     dt = Math.min(0.055, (now - last) / 1000)
   last = now
   wind.update(t, floor, cfg, sfx && connected)
-  world.update(t, chair, sideState, jackState)
+  if (floor === 3) {
+    const px = connected && !editing ? x : 0,
+      pz = connected && !editing ? z : 26
+    world.update(t, px, pz)
+    world.townsfolk(t, px, pz)
+    ponies.forEach((p, i) => {
+      const at = p.root.position
+      p.root.visible = Math.hypot(px - at.x, pz - at.z) < 52
+      if (p.root.visible) p.pose(t + i * 2, 0)
+    })
+  } else world.update(t, chair, sideState, jackState)
   places[floor].market?.(t, tables, me, seat, x, z, zoom)
-  if (floor === 3) ponies.forEach((p, i) => p.pose(t + i * 2, 0))
   if (floor === 4) {
     felt.update(t, jackState)
     patrons.forEach((p, i) => {
@@ -1071,19 +1090,10 @@ function animate(now) {
     s.position.y = 1.1 + 0.15 * Math.sin(t * 2 + i)
   })
   if (!floor) movement(t)
-  if (floor === 3)
-    folks.forEach((n, i) => {
-      let a = t * (0.087 + i * 0.006) + i * 3.77,
-        dir = Math.cos(a)
-      n.root.position.set((i % 2 ? 1 : -1) * (1.5 + i * 0.58), 0, Math.sin(a) * 23 - 2)
-      n.root.rotation.y = dir < 0 ? 0 : Math.PI
-      n.update(t + i, Math.abs(dir), Math.abs(dir) < 0.13 ? 'wave' : '', false)
-    })
   locals.forEach(
     (n, i) =>
       n.root.parent === scene &&
       !walkers.includes(n) &&
-      !folks.includes(n) &&
       !patrons.includes(n) &&
       n.update(t + i, 0, n.act && Math.cos(t * 0.85 + i) > 0.47 ? n.act : '', false),
   )
@@ -1116,7 +1126,7 @@ function animate(now) {
         a.horse.pose(t, q.run ? 1 : 0)
       }
       let tx = q.x,
-        ty = (q.y || 0) + (mounted ? 1.07 : 0),
+        ty = (q.y || 0) + (mounted ? 1.09 + a.horse.bounce : 0),
         tz = q.z,
         ta = q.a || 0
       const pos = floor === 4 ? seated(id) : null
@@ -1155,20 +1165,23 @@ function animate(now) {
       a.root.rotation.y = ta
       if (mounted) {
         a.horse.root.position.copy(a.root.position)
-        a.horse.root.position.y -= 1.07
+        a.horse.root.position.y -= 1.09 + a.horse.bounce
         a.horse.root.rotation.y = ta
       }
       if (pos == null && !trader) updatePet(a.pet, scene, t, tx, tz, ta, q.run ? 1 : 0)
       a.update(
         t,
         q.run ? 1 : 0,
-        mounted || pos != null ? 'sit' : a.until > now ? a.act : q.table >= 0 ? 'sit' : '',
+        mounted ? 'ride' : pos != null ? 'sit' : a.until > now ? a.act : q.table >= 0 ? 'sit' : '',
         q.voice && voice.speaking(id),
       )
       // Doorways and fast travel can put a second hat inside the camera.
       // Keep tracking the rider so they reappear as soon as the view clears.
-      if (pos == null && !trader &&
-          Math.hypot(a.root.position.x - cam.position.x, a.root.position.z - cam.position.z) < 0.85) {
+      if (
+        pos == null &&
+        !trader &&
+        Math.hypot(a.root.position.x - cam.position.x, a.root.position.z - cam.position.z) < 0.85
+      ) {
         a.root.visible = false
         if (a.horse) a.horse.root.visible = false
         if (a.pet) a.pet.root.visible = false
@@ -1238,6 +1251,19 @@ function panel(title) {
   if (title === 'Lift') {
     $('panelTitle').textContent = 'Town guide'
     $('panel').classList.add('travel')
+    if (floor === 3 && seat < 0) {
+      trailGuide(body, (px, pz, yaw, name) => {
+        if (blocked(px, pz)) return toast('Trail blocked')
+        dismiss()
+        x = px
+        z = pz
+        aim = yaw
+        jump = up = pitch = 0
+        sendAt = delay = 0
+        goal = targets[3]
+        toast(name)
+      })
+    }
     lift(body, floor, people, travel, seat)
     return
   }

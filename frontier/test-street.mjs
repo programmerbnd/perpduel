@@ -46,6 +46,11 @@ try {
   assert.ok(Math.hypot(first.x - second.x, first.z - second.z) >= 1.7, 'street arrivals must be spaced apart')
   a.emit('move', { x: 2, z: -19, riding: true })
   assert.equal((await b.take('move')).riding, true)
+  for (const [x, z] of [[-42, 47], [42, -47], [12, 72], [-89, -89], [110, 108]]) {
+    a.emit('move', { x, z, riding: true })
+    const moved = await b.take('move')
+    assert.deepEqual([moved.x, moved.z], [Math.min(x, 90), Math.min(z, 90)])
+  }
   const visit = async (p, n) => {
     p.emit('floor', { floor: n })
     const { player } = await p.take('player', (m) => m.player.id === p.id && m.player.floor === n)
