@@ -220,9 +220,12 @@ contract QuickDraw {
         return _duels[id];
     }
 
-    /// @notice The side an address holds in a duel. Reverts for an address that is not in it.
+    /// @notice The side an address holds in a duel. Reverts for an address that is not in it
+    ///         and for a duel that does not exist.
     function isLong(uint256 id, address player) external view returns (bool) {
         Duel storage d = _duels[id];
+        // a duel that does not exist has address(0) on both sides, which must not match
+        if (d.status == Status.None) revert WrongStatus(Status.None);
         if (player == d.challenger) return d.challengerLong;
         if (player == d.opponent) return !d.challengerLong;
         revert NotOpponent();

@@ -131,12 +131,18 @@
       </div>
       <div id="touch">
         <div id="stick"><i></i></div>
-        <button id="jump">↑</button>
+        <button id="jump" aria-label="Jump">↑</button>
       </div>
       <div id="feed"></div>
       <button id="say">T　Chat</button>
       <form id="chat" hidden>
-        <input id="message" placeholder="Message the room…" maxlength="200" autocomplete="off" /><button>
+        <input
+          id="message"
+          placeholder="Message the room…"
+          aria-label="Message the room"
+          maxlength="200"
+          autocomplete="off"
+        /><button>
           Send
         </button>
       </form>

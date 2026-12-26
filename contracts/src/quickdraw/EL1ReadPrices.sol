@@ -23,6 +23,10 @@ contract EL1ReadPrices is IHyperCorePrices {
     address internal constant CORE_BLOCK = 0x0000000000000000000000000000000000000809;
 
     error MalformedRead(address precompile, uint256 length);
+    /// @notice The precompile answered with a word that does not fit a uint64.
+    error ReadOutOfRange(address precompile, uint256 value);
+    /// @notice The precompile answered 0. A missing price or height must not pass as a value.
+    error ZeroRead(address precompile);
 
     function markPrice(uint32 asset) external view returns (uint64 price, uint64 coreBlock, uint64 coreTimeMs) {
         price = _read(MARK_PX, abi.encode(asset));
@@ -40,6 +44,10 @@ contract EL1ReadPrices is IHyperCorePrices {
         }
         // An address with no precompile returns success with no data. That is not a price.
         if (out.length != 32) revert MalformedRead(precompile, out.length);
-        return abi.decode(out, (uint64));
+        uint256 word = abi.decode(out, (uint256));
+        // Name the failure instead of letting the decoder revert with no data, and never truncate.
+        if (word > type(uint64).max) revert ReadOutOfRange(precompile, word);
+        if (word == 0) revert ZeroRead(precompile);
+        return uint64(word);
     }
 }

@@ -40,6 +40,8 @@ let chair = null,
   lookX = 0,
   lookY = 0
 const seated = (id) => jackState?.seats.find((a) => a.id === id)?.seat
+// Reused every frame by the camera, crowd and pets.
+const scratch = new T.Vector3()
 const tableHud = controls(
   (...args) => send(...args),
   () => panel('Players'),
@@ -77,7 +79,7 @@ function syncChair() {
 function sitCamera(t, dt) {
   const { x: a, z: b, aim: r } = seatView
   const factor = 1 - Math.exp(-dt * 10)
-  cam.position.lerp(new T.Vector3(a, (chair < 5 ? 1.62 : 1.85) + 0.005 * Math.sin(t * 2), b), factor)
+  cam.position.lerp(scratch.set(a, (chair < 5 ? 1.62 : 1.85) + 0.005 * Math.sin(t * 2), b), factor)
   const target = r + (chair < 5 ? (2 - chair) * 0.078 : 0) + lookX
   const yaw = cam.rotation.y
   cam.rotation.set(
@@ -122,11 +124,10 @@ import { buildWorld } from './world.js'
 import { party } from './saloon.js'
 import { makeSpectators } from './spectate.js'
 import { makeActor, makeHands, wardrobe } from './actors.js'
-import { preferences, applyPrint } from './display.js'
+import { preferences, applyPrint, store, saved } from './display.js'
 import { talk } from './voice.js'
 const $ = (id) => document.getElementById(id),
-  canvas = $('game'),
-  store = localStorage
+  canvas = $('game')
 const on = (id, cb) => ($(id).onclick = cb)
 const styleNames = ['Ghost', 'Outlaw', 'Dusty', 'Ranger', 'Dealer', 'Bandit']
 let avatar = null,
@@ -135,12 +136,13 @@ let avatar = null,
   performanceUntil = 0,
   perform = '',
   third = store.viewCamera === 'chase'
-let look = { pet: 0, mustache: 0, hat: 0, face: 0, accent: 0, ...JSON.parse(store.look || '{}') },
+let look = { pet: 0, mustache: 0, hat: 0, face: 0, accent: 0, ...saved('look', {}) },
   stash,
   editing = false,
   spinAngle = 0,
   spinStart = 0
-let skin = Number(store.skin || 0) % 6,
+for (const k in look) if (!Number.isInteger(look[k]) || look[k] < 0) look[k] = 0
+let skin = (((Number(store.skin) | 0) % 6) + 6) % 6,
   skinModel,
   hands,
   connected = false,
@@ -175,7 +177,7 @@ let floor = 0,
   editorAction = false,
   arriveTimer,
   selectedVenue = 0
-const cfg = {
+const defaults = {
   fov: 75,
   sensitivity: 1,
   quality: 1.5,
@@ -186,8 +188,11 @@ const cfg = {
   map: true,
   ambient: true,
   monochrome: false,
-  ...preferences,
 }
+const cfg = { ...defaults, ...preferences }
+// A damaged setting (wrong type, NaN) would reach the renderer as a zero-size canvas.
+for (const k in defaults)
+  if (typeof cfg[k] !== typeof defaults[k] || Number.isNaN(cfg[k])) cfg[k] = defaults[k]
 const tablesAt = [
   [0, -3, 'High Noon', '1v1 duel'],
   [-18, -4, 'The Pit', 'Free for all'],
@@ -480,7 +485,8 @@ function togglePrint() {
 on('monoToggle', togglePrint)
 updatePrint()
 scene.add(cam)
-await Promise.all(['Rye', 'Pixel', 'IBM'].map((f) => document.fonts.load('20px ' + f)))
+// A font that fails to download falls back to the system face. It must not stop the town loading.
+await Promise.all(['Rye', 'Pixel', 'IBM'].map((f) => document.fonts.load('20px ' + f).catch(() => [])))
 window.introStage?.('Opening the saloon…', 47)
 let world = buildWorld(scene),
   spectate = makeSpectators(scene, tablesAt)
@@ -535,7 +541,7 @@ for (const [r, y, col] of [
 stage.add(platform)
 function updatePet(p, root, t, px, pz, angle, run, snap = false) {
   if (!p) return
-  const target = new T.Vector3(
+  const target = scratch.set(
     px - 1.05 * Math.cos(angle) + 0.64 * Math.sin(angle),
     0.07,
     pz + 1.05 * Math.sin(angle) + 0.64 * Math.cos(angle),
@@ -581,11 +587,12 @@ const shade = new T.MeshBasicMaterial({
   transparent: true,
   depthWrite: false,
 })
+const shadeDisc = new T.CircleGeometry(0.58, 12)
 function actor(style, custom) {
   let a = makeActor(style, custom)
   shadows(a.root)
   scene.add(a.root)
-  let shadow = new T.Mesh(new T.CircleGeometry(0.58, 12), shade)
+  let shadow = new T.Mesh(shadeDisc, shade)
   shadow.rotation.x = -Math.PI / 2
   shadow.position.y = 0.022
   a.root.add(shadow)
@@ -628,7 +635,7 @@ function remove(id) {
     }
     a.horse?.root.removeFromParent()
     a.pet?.root.removeFromParent()
-    scene.remove(a.root)
+    a.root.removeFromParent()
     a.tag.material.map.dispose()
     a.tag.material.dispose()
     crowd.delete(id)
@@ -641,9 +648,13 @@ function upsert(q) {
   let a = crowd.get(q.id)
   const signature = JSON.stringify([q.skin, q.look])
   if (a && a.signature !== signature) {
+    if (a.words) {
+      a.words.material.map.dispose()
+      a.words.material.dispose()
+    }
     a.horse?.root.removeFromParent()
     a.pet?.root.removeFromParent()
-    scene.remove(a.root)
+    a.root.removeFromParent()
     a.tag.material.map.dispose()
     a.tag.material.dispose()
     a = null
@@ -684,7 +695,7 @@ npc(14.7, -8.03, -2.74, 2, 'dance')
 npc(21.94, 5, 1.57, 5)
 npc(14.98, 8.02, -0.45, 3)
 const stars = [],
-  found = new Set(JSON.parse(store.badges || '[]'))
+  found = new Set(saved('badges', []))
 for (const [i, [x0, z0]] of [
   [-7, 6],
   [7, -6],
@@ -1161,7 +1172,7 @@ function animate(now) {
         ty = 0.17
         ta = angle
       }
-      a.root.position.lerp(new T.Vector3(tx, ty, tz), Math.min(1, dt * 13))
+      a.root.position.lerp(scratch.set(tx, ty, tz), Math.min(1, dt * 13))
       a.root.rotation.y = ta
       if (mounted) {
         a.horse.root.position.copy(a.root.position)
@@ -1782,8 +1793,21 @@ for (const b of document.querySelectorAll('[data-side]')) b.onclick = () => trad
 on('ready', () => send('ready'))
 on('leave', () => send('leave'))
 let targetRoom = 'public',
-  retry = 0
-function join(target) {
+  retry = 0,
+  retryDelay = 1350,
+  rejoining = false
+function showTitle(message) {
+  connected = rejoining = false
+  clearTimeout(retry)
+  dismiss()
+  // The outfitters stay open over the title. Closing them reveals it.
+  $('home').hidden = editing
+  $('hud').hidden = true
+  $('msg').textContent = message
+}
+function join(target, again = false) {
+  clearTimeout(retry)
+  rejoining = again
   targetRoom = target
   store.alias = $('alias').value.trim() || 'Rider'
   const hello = () => send('join', { room: targetRoom, name: store.alias, skin, look, token: store.guest })
@@ -1798,24 +1822,27 @@ function join(target) {
   )
   ws = socket
   socket.onopen = hello
-  socket.onmessage = (e) => receive(JSON.parse(e.data))
+  socket.onmessage = (e) => {
+    if (ws !== socket) return
+    let m
+    try {
+      m = JSON.parse(e.data)
+    } catch {
+      return
+    }
+    if (m && typeof m.t === 'string') receive(m)
+  }
   socket.onclose = (ev) => {
     if (ws !== socket) return
     voice.stop()
     micState()
     unlock()
-    if (ev.code === 4001) {
-      connected = false
-      dismiss()
-      $('home').hidden = false
-      $('hud').hidden = true
-      $('msg').textContent = 'This character joined another window.'
-      return
-    }
+    if (ev.code === 4001) return showTitle('This character joined another window.')
     if (connected) {
       toast('Lost connection. Rejoining…')
-      clearTimeout(retry)
-      retry = setTimeout(() => join(room), 1350)
+      // Back off with jitter so a server restart is not met by every rider at once.
+      retry = setTimeout(() => join(room, true), retryDelay * (0.85 + Math.random() * 0.3))
+      retryDelay = Math.min(15000, retryDelay * 1.7)
     } else $('msg').textContent = 'Server unavailable. Try again.'
   }
 }
@@ -1853,9 +1880,11 @@ function receive(m) {
       tables = m.tables
       social = m
       connected = true
+      rejoining = false
+      retryDelay = 1350
       store.guest = m.token
       $('home').hidden = true
-      $('hud').hidden = false
+      $('hud').hidden = editing
       $('msg').textContent = ''
       for (let p of m.players) upsert(p)
       lastMove = ''
@@ -1922,10 +1951,12 @@ function receive(m) {
         send('sit', { table: m.table })
       })
       reply.id = 'acceptInvite'
+      const decline = btn('×', () => (el.hidden = true))
+      decline.setAttribute('aria-label', 'Dismiss invite')
       el.replaceChildren(
         node('span', m.name + ' • ' + name),
         reply,
-        btn('×', () => (el.hidden = true)),
+        decline,
       )
       setTimeout(() => {
         if (el.contains(reply)) el.hidden = true
@@ -1934,6 +1965,12 @@ function receive(m) {
     }
     case 'error':
       editorAction = false
+      // The room filled or closed while we were away. No session exists on
+      // this socket, so return to the title instead of a frozen town.
+      if (rejoining) {
+        showTitle(m.message)
+        return
+      }
       if (connected) toast(m.message)
       else $('msg').textContent = m.message
       break

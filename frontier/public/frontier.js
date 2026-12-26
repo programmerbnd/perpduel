@@ -140,7 +140,9 @@ export function campaign({ notify, track, panel, fx }) {
   } catch {}
   data = data || { chapter: 0, end: null }
   const save = () => {
-    localStorage[key] = JSON.stringify(data)
+    try {
+      localStorage[key] = JSON.stringify(data)
+    } catch {}
     paint()
   }
   function paint() {

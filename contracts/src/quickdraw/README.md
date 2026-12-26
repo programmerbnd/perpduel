@@ -34,6 +34,7 @@ Run `node scripts/probe-el1read.mjs` from the repository root to see the current
 
 - A duel cannot open or settle on a missing price. The source's own error is passed through and the call can be retried.
 - A zero price is rejected.
+- `EL1ReadPrices` rejects an answer that is not exactly one 32-byte word, does not fit a `uint64`, or is zero, for both the price and the block height.
 - With a staleness limit set, a price older than the limit, stamped too far in the future, or carrying no timestamp is rejected.
 - The closing read must come from a later HyperCore block than the opening read.
 - Nobody can settle before the bell, settle twice, or settle after the grace period.
@@ -73,8 +74,13 @@ The page is only served by this dev command. The release build does not contain 
 
 ```powershell
 Set-Location contracts
-forge test --offline --match-path test/QuickDraw.t.sol
+forge test --offline --match-path "test/QuickDraw*"
 ```
 
-26 tests: the three results, challenge and timing rules, every price-source failure above, a fuzz test over
-prices and sides, and the adapter against the two behaviours seen on testnet and mainnet.
+63 tests in two files. `QuickDraw.t.sol` has 60: the three results, challenge and timing rules with their exact
+boundaries, every price-source failure above, a source that tries to call back in, fuzz tests over prices, sides,
+the settle and void windows, the staleness window and the HyperCore block check, and the adapter against the two
+behaviours seen on testnet and mainnet plus malformed, oversized and zero answers from code placed at the
+precompile addresses. `QuickDrawInvariant.t.sol` has 3 invariant tests that drive random players, clocks and
+price moves and check that records always match settled duels, that every duel's fields agree with its status,
+and that a status only moves forward.

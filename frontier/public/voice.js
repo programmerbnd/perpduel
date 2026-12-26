@@ -83,6 +83,8 @@ export function talk(send, notify) {
     if (!stream) return
     for (const id of allowed)
       if (me < id && !peers.has(id)) {
+        // The mic can be switched off while an earlier offer is being created.
+        if (!stream) return
         const { pc } = make(id)
         try {
           await pc.setLocalDescription(await pc.createOffer())

@@ -13,6 +13,19 @@ try {
   for (const name of ['server', 'jack', 'midway', 'party', 'paper', 'clans'])
     copyFileSync(name + '.mjs', join(dir, name + '.mjs'))
   symlinkSync(join(process.cwd(), 'node_modules'), join(dir, 'node_modules'), 'junction')
+  // Fault injection. The real module never throws on these inputs.
+  copyFileSync('midway.mjs', join(dir, 'midway-real.mjs'))
+  writeFileSync(
+    join(dir, 'midway.mjs'),
+    `
+ import { midway as real } from './midway-real.mjs'
+ export function midway(push){
+ const m=real(push); let broken=0
+ return {state:m.state,
+ input(id,name,msg){ if(msg.action==='fault') throw Error('injected input fault'); if(msg.action==='tick-fault'){broken=40;return} return m.input(id,name,msg) },
+ tick(now){ if(broken>0){broken--; throw Error('injected tick fault')} return m.tick(now) }}
+ }`,
+  )
   writeFileSync(
     join(dir, 'feed.mjs'),
     `
@@ -33,7 +46,12 @@ try {
       PRACTICE_ONLY: '0',
       DATA_FILE: join(dir, 'test.json'),
     },
-    stdio: ['ignore', 'pipe', 'inherit', 'ipc'],
+    stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+  })
+  let log = ''
+  srv.stderr.on('data', (chunk) => {
+    log += chunk
+    if (!String(chunk).includes('injected')) process.stderr.write(chunk)
   })
   const url =
     'ws://127.0.0.1:' +
@@ -104,6 +122,19 @@ try {
   a.send('market', { coin: 'PDX' })
   await b.table((q) => q.feedStatus === 'practice')
   console.log('Market host, leverage locks, bracket confirmation, stale freeze, recovery and void passed')
+  // A throwing handler or a throwing tick is logged and contained.
+  a.send('floor', { floor: 4 })
+  await a.read('midway')
+  a.send('midway', { action: 'fault' })
+  a.send('midway', { action: 'tick-fault' })
+  await sleep(400)
+  assert.equal(srv.exitCode, null)
+  assert.match(log, /Message midway failed: Error: injected input fault/)
+  a.send('midway', { action: 'spin' })
+  assert.equal((await a.read('midway', (m) => m.state.wallet.spin > 0)).state.slots.length, 1)
+  const z = await connect('Zed')
+  assert.notEqual(z.id, a.id)
+  console.log('Injected handler and tick faults were contained')
 } finally {
   if (srv && srv.exitCode === null) {
     srv.kill()

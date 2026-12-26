@@ -7,6 +7,7 @@ import http from 'node:http'
 import https from 'node:https'
 import { createHash, randomBytes, randomInt } from 'node:crypto'
 import fs from 'node:fs'
+import { pipeline } from 'node:stream'
 import { dirname, resolve, extname, sep, relative, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { WebSocketServer } from 'ws'
@@ -92,9 +93,8 @@ function handle(req, res) {
         'Content-Length': st.size,
       })
       if (req.method === 'HEAD') return res.end()
-      fs.createReadStream(actual)
-        .on('error', () => res.destroy())
-        .pipe(res)
+      // pipe() leaves the file open when the client aborts. pipeline() closes both ends.
+      pipeline(fs.createReadStream(actual), res, () => {})
     })
   })
 }
@@ -119,18 +119,68 @@ const accounts = new Map(),
   auth = new Map(),
   sessions = new Map(),
   rooms = new Map()
-const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []
-// Read the original profile array as well as the newer versioned snapshot.
-for (const p of Array.isArray(saved) ? saved : saved.accounts) {
+const clean = (str, n) =>
+  typeof str === 'string'
+    ? str
+        .replace(/[\x00-\x1f\x7f<>\u202a-\u202e\u2066-\u2069]/gu, '')
+        .trim()
+        .slice(0, n)
+    : ''
+// A damaged snapshot must not stop the town from opening, and must never be
+// overwritten. Set it aside for the operator and start with an empty registry.
+function load() {
+  if (!fs.existsSync(file)) return {}
+  const text = fs.readFileSync(file, 'utf8')
+  try {
+    const data = JSON.parse(text)
+    // Read the original profile array as well as the newer versioned snapshot.
+    if (Array.isArray(data)) return { accounts: data }
+    if (Array.isArray(data?.accounts)) return data
+    throw Error('unexpected layout')
+  } catch (e) {
+    const aside = file + '.corrupt-' + Date.now()
+    fs.renameSync(file, aside)
+    console.error('Unreadable profile data (' + e.message + '). Kept as ' + aside + '. Starting empty.')
+    return {}
+  }
+}
+const saved = load()
+const isText = (v) => typeof v === 'string' && v.length > 0
+const tally = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0)
+const arr = (v) => (Array.isArray(v) ? v : [])
+for (const p of arr(saved.accounts)) {
+  if (!isText(p?.id) || !isText(p.key) || accounts.has(p.id)) continue
+  p.name = clean(p.name, 24) || 'Rider'
+  p.wins = tally(p.wins)
+  p.xp = tally(p.xp)
+  p.skin = Number.isInteger(p.skin) ? Math.max(0, Math.min(255, p.skin)) : 0
   accounts.set(p.id, p)
   auth.set(p.key, p)
 }
+// Every list which is later resolved through accounts.get() must point at a real profile.
+const known = (v, self) => [...new Set(arr(v))].filter((id) => accounts.has(id) && id !== self)
+for (const p of accounts.values()) {
+  p.friends = known(p.friends, p.id)
+  p.requests = known(p.requests, p.id)
+}
+const savedClans = arr(saved.clans).flatMap((c) => {
+  if (!isText(c?.id) || !isText(c.name) || !isText(c.tag)) return []
+  c.members = known(c.members)
+  c.requests = known(c.requests).filter((id) => !c.members.includes(id))
+  if (!c.members.length) return []
+  if (!c.members.includes(c.leader)) c.leader = c.members[0]
+  return [c]
+})
 const publicNames = new Map([
   ['public', 'The Frontier'],
   ['railway', 'Railway Saloon'],
   ['midnight', 'Midnight Saloon'],
 ])
-const privateRooms = new Map((saved.lobbies || []).map((lobby) => [lobby.code, lobby]))
+const privateRooms = new Map(
+  arr(saved.lobbies)
+    .filter((lobby) => isText(lobby?.code) && isText(lobby.name))
+    .map((lobby) => [lobby.code, lobby]),
+)
 const digest = (t) => createHash('sha256').update(t).digest('hex')
 let pending = false
 let saveTimer
@@ -160,14 +210,7 @@ function dirty() {
     saveTimer = setTimeout(save, 80)
   }
 }
-const clean = (str, n) =>
-  typeof str === 'string'
-    ? str
-        .replace(/[\x00-\x1f\x7f<>\u202a-\u202e\u2066-\u2069]/gu, '')
-        .trim()
-        .slice(0, n)
-    : ''
-const clans = clanRegistry(saved.clans || [], { accounts, sessions, summary, clean })
+const clans = clanRegistry(savedClans, { accounts, sessions, summary, clean })
 function createIdentity() {
   const token = randomBytes(32).toString('hex')
   const p = {
@@ -425,6 +468,34 @@ function privateCode() {
     c = Array.from({ length: 6 }, () => chars[randomInt(chars.length)]).join('')
   } while (rooms.has(c) || privateRooms.has(c) || c === 'CREATE' || c === 'PUBLIC')
   return c
+}
+// Every open room is ticked 20 times a second and every private lobby is saved
+// for good, so neither may grow with the number of "create" requests.
+const MAX_ROOMS = Number(env.MAX_ROOMS) || 400,
+  MAX_OWNED = 8
+const vacant = (code) => !rooms.get(code)?.users.size
+function makeSpace(p, creating) {
+  if (creating && p) {
+    const owned = [...privateRooms.values()].filter((lobby) => lobby.owner === p.id)
+    let extra = owned.length - MAX_OWNED + 1
+    // The map keeps insertion order, so the oldest vacant lobbies go first.
+    for (const old of owned) {
+      if (extra <= 0) break
+      if (!vacant(old.code)) continue
+      privateRooms.delete(old.code)
+      rooms.delete(old.code)
+      dirty()
+      extra--
+    }
+    if (extra > 0) return 'You own ' + MAX_OWNED + ' lobbies with riders inside. Reuse one of them.'
+  }
+  if (rooms.size < MAX_ROOMS) return
+  // Saved lobbies reopen on demand, so the longest-empty private room can go early.
+  let oldest
+  for (const r of rooms.values())
+    if (!publicNames.has(r.code) && !r.users.size && (!oldest || r.empty < oldest.empty)) oldest = r
+  if (!oldest) return 'Every private room is busy. Try a public saloon.'
+  rooms.delete(oldest.code)
 }
 function tableInfo(g, viewer) {
   if (isParty(g)) return { ...partyState(g, viewer), floor: 0 }
@@ -792,7 +863,11 @@ function join(ws, m) {
   let p = auth.get(digest(token))
   if (room && room.users.size >= 32 && !room.users.has(p?.id))
     return error(ws, 'Room full. Try a private room.')
-  if (!room) room = makeRoom(code)
+  if (!room) {
+    const problem = makeSpace(p, creating)
+    if (problem) return error(ws, problem)
+    room = makeRoom(code)
+  }
   if (!p) ({ token, p } = createIdentity())
   p.name = clean(m.name, 24) || p.name
   if (creating)
@@ -1001,6 +1076,17 @@ function dispatch(ws, m) {
       break
   }
 }
+let faultAt = 0
+function guard(label, run) {
+  try {
+    run()
+  } catch (e) {
+    // A fault inside the 50 ms loop would otherwise print 20 traces a second.
+    if (Date.now() < faultAt) return
+    faultAt = Date.now() + 5000
+    console.error(label + ' failed:', e)
+  }
+}
 wsServer.on('connection', (ws) => {
   ws.alive = true
   ws.on('pong', () => {
@@ -1054,7 +1140,8 @@ wsServer.on('connection', (ws) => {
     const n = (counts.get(m.t) || 0) + 1
     counts.set(m.t, n)
     if (n > (limits.get(m.t) || 100)) return
-    dispatch(ws, m)
+    // One malformed request must not end the process for everybody else.
+    guard('Message ' + clean(m.t, 16), () => dispatch(ws, m))
   })
   ws.on('close', () => {
     clearTimeout(handshake)
@@ -1118,9 +1205,9 @@ setInterval(() => {
       rooms.delete(r.code)
       continue
     }
-    r.jack.tick(now)
-    r.midway.tick(now)
-    for (const g of r.tables) tick(g, now)
+    guard('Silver Ace', () => r.jack.tick(now))
+    guard('Midway', () => r.midway.tick(now))
+    for (const g of r.tables) guard(g.name, () => tick(g, now))
   }
 }, 50).unref()
 for (const sig of ['SIGINT', 'SIGTERM'])

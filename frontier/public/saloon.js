@@ -119,8 +119,13 @@ export function party(q, me, send, sfx) {
   if (bus) cards(pane, q, mine, send, sfx)
   else {
     pongModule ??= import('./pong.js')
-    pongModule.then(({ renderPong }) => {
-      if (pane.dataset.id === '4' && !pane.hidden) renderPong(pane, q, me, send, sfx)
-    })
+    pongModule
+      .then(({ renderPong }) => {
+        if (pane.dataset.id === '4' && !pane.hidden) renderPong(pane, q, me, send, sfx)
+      })
+      .catch(() => {
+        // A failed download is retried on the next table update.
+        pongModule = null
+      })
   }
 }
